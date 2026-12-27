@@ -15,7 +15,7 @@ class Settings:
     supabase_url: str = ""
     supabase_service_key: str = ""
     # Endereço do painel (links de convite e de credenciais).
-    site_url: str = "https://hub.dedai.com.br"
+    site_url: str = "https://rowstream.com.br"
     # Sal do hash de dados pessoais (LGPD). Trocar muda todos os hashes: defina uma vez.
     pii_salt: str = "ded-ai-hub"
     anthropic_api_key: str = ""
@@ -32,6 +32,10 @@ class Settings:
     downloads_bucket: str = ""
     downloads_dir: str = ""
     aws_region: str = "us-east-1"
+    # Check-in das instalações próprias no Rowstream Cloud (ver hub/engine/checkin.py).
+    # A chave é a publicável (sb_publishable_), a mesma que o site usa: não é segredo.
+    checkin_url: str = "https://rowstream.com.br/api/checkin"
+    checkin_chave: str = "sb_publishable_yIaON-eB_ohUvmqrknfDHA_J8X4YGuZ"
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -53,6 +57,8 @@ class Settings:
             downloads_bucket=e("HUB_DOWNLOADS_BUCKET", ""),
             downloads_dir=e("HUB_DOWNLOADS_DIR", ""),
             aws_region=e("AWS_REGION", e("AWS_DEFAULT_REGION", "us-east-1")),
+            checkin_url=e("HUB_CHECKIN_URL", cls.checkin_url),
+            checkin_chave=e("HUB_CHECKIN_CHAVE", cls.checkin_chave),
         )
 
 

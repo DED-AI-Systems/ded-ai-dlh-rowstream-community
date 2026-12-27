@@ -160,7 +160,7 @@ class DynamoDestination(DestinationConnector):
     fields = [
         Field("region", "Região AWS", default="us-east-1"),
         Field("prefix", "Prefixo das tabelas", required=False, default="hub_", advanced=True),
-        Field("aws_access_key_id", "AWS access key", required=False, help="Vazio = usa a role do Hub."),
+        Field("aws_access_key_id", "AWS access key", required=False, help="Vazio = usa a role do Rowstream."),
         Field("aws_secret_access_key", "AWS secret key", type="password", secret=True, required=False),
     ]
 

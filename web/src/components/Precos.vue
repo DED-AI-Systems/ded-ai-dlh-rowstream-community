@@ -1,5 +1,5 @@
 <script setup>
-// Planos e preços do DED AI Hub (os mesmos valores estão no banco: supabase/schema_planos.sql).
+// Planos e preços do Rowstream (os mesmos valores estão no banco: supabase/schema_planos.sql).
 // Referência de mercado em dez/2026: Airbyte Standard US$ 20 + uso e Plus US$ 189; Hevo Starter US$ 299;
 // Fivetran por linhas ativas (≈ US$ 500 por milhão) + US$ 5 por conexão. Detalhes em docs/precos.md.
 import { computed, ref } from 'vue'
@@ -25,7 +25,7 @@ const PLANOS = [
     id: 'essencial', nome: 'Essencial', mensal: 249, anual: 212,
     resumo: $t('As primeiras integrações, sem servidor para cuidar.'),
     creditos: $t('1.000 créditos por mês'), conexoes: $t('Até 10 conexões'),
-    itens: [$t('Tudo do Community, rodando na nuvem DED AI'), $t('Lakehouse DED AI incluído (bronze por data)'), $t('Agenda a partir de 1 hora'),
+    itens: [$t('Tudo do Community, rodando no Rowstream Cloud'), $t('Lakehouse DED AI incluído (bronze por data)'), $t('Agenda a partir de 1 hora'),
       $t('Fontes públicas do Brasil (RFB, PGFN, ANEEL)'), $t('Crédito extra R$ 0,30'), $t('Suporte por e-mail em até 2 dias úteis')],
     cta: $t('Começar teste grátis'), para: '/app/criar-conta',
   },
@@ -48,7 +48,7 @@ const PLANOS = [
 ]
 
 const COMPARA = [
-  [$t('Onde roda'), $t('Na sua máquina'), $t('Nuvem DED AI'), $t('Nuvem DED AI'), $t('Nuvem DED AI ou sua nuvem')],
+  [$t('Onde roda'), $t('Na sua máquina'), $t('Rowstream Cloud'), $t('Rowstream Cloud'), $t('Rowstream Cloud ou sua nuvem')],
   [$t('Créditos por mês'), $t('Sem cobrança'), '1.000', '5.000', '25.000'],
   [$t('Conexões'), '10', '10', '50', $t('Ilimitadas')],
   [$t('Usuários'), '5', $t('Ilimitados'), $t('Ilimitados'), $t('Ilimitados')],
@@ -65,8 +65,8 @@ const COMPARA = [
 
 const brl = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 0 })
 const valor = (p) => (p.mensal === null ? null : anual.value ? p.anual : p.mensal)
-const mensagem = (p) => (p.id === 'enterprise' ? $t('Olá! Quero uma proposta do DED AI Hub Enterprise.')
-  : $t('Olá! Quero começar com o plano {v0} do DED AI Hub{v1}.', { v0: (p.nome), v1: (anual.value ? $t(' (anual)') : '') }))
+const mensagem = (p) => (p.id === 'enterprise' ? $t('Olá! Quero uma proposta do Rowstream Enterprise.')
+  : $t('Olá! Quero começar com o plano {v0} do Rowstream{v1}.', { v0: (p.nome), v1: (anual.value ? $t(' (anual)') : '') }))
 const economia = computed(() => Math.round((1 - 842 / 990) * 100))
 async function copiar() {
   try { await navigator.clipboard.writeText(COMANDO); copiado.value = true; setTimeout(() => (copiado.value = false), 2000) } catch { /* sem permissão */ }

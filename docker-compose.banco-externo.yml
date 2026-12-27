@@ -1,4 +1,4 @@
-# DED AI Hub · banco externo: o Hub usa um PostgreSQL seu (RDS, Aurora, Azure, Cloud SQL, servidor próprio...).
+# Rowstream · banco externo: o Rowstream usa um PostgreSQL seu (RDS, Aurora, Azure, Cloud SQL, servidor próprio...).
 # O ./configurar.sh --banco-externo liga este arquivo pelo COMPOSE_FILE do .env; não precisa usar à mão.
 # O serviço db deixa de subir um banco: vira uma checagem que espera o seu PostgreSQL aceitar conexões,
 # e o resto (login, API, instalação e worker) conecta em DB_HOST.

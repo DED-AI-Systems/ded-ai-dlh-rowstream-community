@@ -1,5 +1,5 @@
 -- =====================================================================================
--- DED AI Hub · schema_frescor.sql
+-- Rowstream · schema_frescor.sql
 -- Frescor dos dados: para cada conexão e stream, a data do registro mais recente que veio da
 -- fonte (coluna de atualização, cursor do incremental ou data do fato). O ingest (nuvem) e o
 -- worker (Community) medem durante a leitura (backend/src/hub/engine/frescor.py) e gravam em
@@ -14,7 +14,7 @@ create table if not exists "HubDedAI".frescor (
   coluna             text,                                -- coluna usada (null = sem data na fonte)
   metodo             text not null default 'leitura' check (metodo in ('cursor','coluna','leitura')),
   dado_mais_recente  timestamptz,                         -- registro mais recente da fonte
-  lido_em            timestamptz not null,                -- quando o Hub leu
+  lido_em            timestamptz not null,                -- quando o Rowstream leu
   execucao_id        uuid,
   primary key (conexao_id, stream)
 );

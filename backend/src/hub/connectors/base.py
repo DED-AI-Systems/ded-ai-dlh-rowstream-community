@@ -1,4 +1,4 @@
-"""Contrato dos conectores do Hub.
+"""Contrato dos conectores do Rowstream.
 
 Fonte (SourceConnector)
     fields      formulário que o painel monta (e que o cliente preenche pelo link)

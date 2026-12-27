@@ -1,4 +1,4 @@
-"""Licença das instalações próprias do DED AI Hub (Community, Premium, Enterprise na máquina do cliente).
+"""Licença das instalações próprias do Rowstream (Community, Premium, Enterprise na máquina do cliente).
 
 Sem chave: edição Community (grátis, 1 organização, sem Construtor com IA e sem papel Tech lead).
 Com chave (HUB_LICENSE_KEY): o plano comprado da DED AI, conferido com a chave pública abaixo.

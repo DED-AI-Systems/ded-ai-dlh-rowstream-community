@@ -173,7 +173,7 @@ class DeclarativeRestSource(SourceConnector):
     def client(self) -> httpx.Client:
         d = self.definition
         auth = render(d.get("auth") or {"type": "none"}, self.ctx)
-        headers = {"User-Agent": "DED-AI-Hub/0.1 (+https://hub.dedai.com.br)", "Accept": "application/json"}
+        headers = {"User-Agent": "Rowstream/0.1 (+https://rowstream.com.br)", "Accept": "application/json"}
         headers.update({k: str(v) for k, v in render(d.get("headers") or {}, self.ctx).items()})
         params: dict = {}
         basic = None
@@ -341,7 +341,7 @@ class DeclarativeRestSource(SourceConnector):
                 if incremental:
                     value = dig(r, cursor_field)
                     if last is not None and value is not None and str(value) <= str(last):
-                        continue  # a API pode não filtrar: o Hub garante
+                        continue  # a API pode não filtrar: o Rowstream garante
                 buffer.append(r)
             if len(buffer) >= BATCH_RECORDS:
                 yield self._batch(buffer, cursor_field if incremental else None, last)

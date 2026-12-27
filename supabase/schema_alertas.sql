@@ -1,5 +1,5 @@
 -- =====================================================================================
--- DED AI Hub · atualização schema_alertas.sql
+-- Rowstream · atualização schema_alertas.sql
 -- ALERTAS NO CELULAR: o app mobile é só monitoramento e alerta (o resto é no painel web).
 --
 --   · Uma sincronização FALHOU depois de estar funcionando (ou na primeira vez)  → alerta "falha"

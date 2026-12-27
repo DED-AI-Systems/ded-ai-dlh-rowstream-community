@@ -1,11 +1,11 @@
 <script setup>
-// Seção da edição Community (código aberto) na landing do Hub.
+// Seção da edição Community (código aberto) na landing do Rowstream.
 import { ref } from 'vue'
 import { t as $t } from '../i18n.js'
 
 const emit = defineEmits(['contato'])
 const REPO = 'https://github.com/DED-AI-Systems/ded-ai-dlh-hub-open-source'
-const DOCKER = 'https://hub.docker.com/r/dedaisystems/ded-ai-hub-web'
+const DOCKER = 'https://hub.docker.com/r/dedaisystems/rowstream-web'
 const PASSOS = [
   { cmd: 'git clone https://github.com/DED-AI-Systems/ded-ai-dlh-hub-open-source', t: $t('Baixe o projeto') },
   { cmd: 'cd ded-ai-dlh-hub-open-source && ./configurar.sh', t: $t('Gere senhas e chaves (pergunta só o e-mail do admin)') },
@@ -32,7 +32,7 @@ async function copiar(i, t) {
         <div>
           <span class="etq">{{ $t('Código aberto · licença Elastic 2.0') }}</span>
           <h2>{{ $t('Comece grátis com o') }} <em>{{ $t('Community') }}</em>{{ $t(', no seu servidor') }}</h2>
-          <p class="sub">{{ $t('A edição aberta do DED AI Hub tem o núcleo completo para uma empresa: as mesmas integrações, o mesmo painel e a mesma proteção de dados pessoais. Instala em 5 minutos numa máquina pequena da AWS, sem cartão e sem falar com ninguém.') }}</p>
+          <p class="sub">{{ $t('A edição aberta do Rowstream tem o núcleo completo para uma empresa: as mesmas integrações, o mesmo painel e a mesma proteção de dados pessoais. Instala em 5 minutos numa máquina pequena da AWS, sem cartão e sem falar com ninguém.') }}</p>
           <div class="ctas-c">
             <a :href="REPO" target="_blank" rel="noopener" class="btn btn-primario grande" @click="emit('contato', 'community-github')">{{ $t('Ver no GitHub') }}</a>
             <a :href="DOCKER" target="_blank" rel="noopener" class="btn grande" @click="emit('contato', 'community-docker')">{{ $t('Imagens no Docker Hub') }}</a>
@@ -41,7 +41,7 @@ async function copiar(i, t) {
             <li>{{ $t('2 vCPU · 2 GB (t3.small)') }}</li><li>{{ $t('Docker 24+') }}</li><li>{{ $t('amd64 e arm64') }}</li><li>{{ $t('Versões 1.0.x') }}</li>
           </ul>
         </div>
-        <img src="/img/community-painel.png" :alt="$t('Painel do DED AI Hub Community com o diagrama de uma conexão')" class="print" loading="lazy" width="1200" height="760" />
+        <img src="/img/community-painel.png" :alt="$t('Painel do Rowstream Community com o diagrama de uma conexão')" class="print" loading="lazy" width="1200" height="760" />
       </div>
 
       <div class="duas">

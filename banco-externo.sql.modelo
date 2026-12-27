@@ -1,5 +1,5 @@
 -- =====================================================================================
--- DED AI Hub · preparação de um PostgreSQL seu para o Hub
+-- Rowstream · preparação de um PostgreSQL seu para o Rowstream
 -- Gerado pelo ./configurar.sh com as senhas desta instalação: guarde como o .env e não publique.
 --
 -- Rode UMA vez, conectado no banco {{DB_NAME}} com um usuário administrador do seu PostgreSQL
@@ -8,7 +8,7 @@
 -- Pode rodar de novo sem problema: só cria o que falta e reaplica as senhas.
 --
 -- Precisa de PostgreSQL 14+ e das extensões pgcrypto e uuid-ossp (vêm em todos os provedores).
--- Cria só papéis e schemas do Hub; não mexe em nada que já exista no seu banco.
+-- Cria só papéis e schemas do Rowstream; não mexe em nada que já exista no seu banco.
 -- =====================================================================================
 
 -- Extensões (pgcrypto: cifra as credenciais das fontes; uuid-ossp: usado pelo login)
@@ -17,7 +17,7 @@ create extension if not exists pgcrypto with schema extensions;
 create extension if not exists "uuid-ossp" with schema extensions;
 grant usage on schema extensions to public;
 
--- Papéis do Hub (os mesmos do Supabase, que o login e a API do painel usam)
+-- Papéis do Rowstream (os mesmos do Supabase, que o login e a API do painel usam)
 do $$
 begin
   if not exists (select from pg_roles where rolname = 'anon') then
@@ -30,9 +30,9 @@ begin
     begin
       create role service_role nologin noinherit bypassrls;
     exception when insufficient_privilege then
-      -- Alguns bancos gerenciados não deixam criar papel com BYPASSRLS: o Hub funciona sem ele.
+      -- Alguns bancos gerenciados não deixam criar papel com BYPASSRLS: o Rowstream funciona sem ele.
       create role service_role nologin noinherit;
-      raise notice 'service_role criado sem BYPASSRLS (o provedor não permite). O Hub funciona assim.';
+      raise notice 'service_role criado sem BYPASSRLS (o provedor não permite). O Rowstream funciona assim.';
     end;
   end if;
   if not exists (select from pg_roles where rolname = 'authenticator') then
@@ -51,7 +51,7 @@ alter role supabase_auth_admin password '{{AUTH_SENHA}}';
 alter role hub_admin           password '{{HUB_ADMIN_SENHA}}';
 
 grant anon, authenticated, service_role to authenticator;
--- hub_admin instala e opera o Hub: dá as permissões das tabelas aos papéis acima
+-- hub_admin instala e opera o Rowstream: dá as permissões das tabelas aos papéis acima
 grant anon, authenticated, service_role, authenticator to hub_admin;
 grant supabase_auth_admin to hub_admin;
 
@@ -67,4 +67,4 @@ alter role supabase_auth_admin set search_path = auth;
 grant connect, create on database "{{DB_NAME}}" to supabase_auth_admin, hub_admin;
 alter database "{{DB_NAME}}" set search_path = "$user", public, extensions;
 
-select 'Banco pronto para o DED AI Hub. Agora: docker compose up -d' as proximo_passo;
+select 'Banco pronto para o Rowstream. Agora: docker compose up -d' as proximo_passo;

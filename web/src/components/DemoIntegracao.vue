@@ -148,8 +148,8 @@ function recomecar() { timers.forEach(clearTimeout); passo.value = 0; fonte.valu
 const dica = computed(() => [
   $t('Escolha de onde vêm os dados. Na vida real, a lista tem bancos, planilhas, sistemas, APIs e dados públicos.'),
   $t('O acesso fica num cofre cifrado e nunca volta para a tela. Teste a conexão para seguir.'),
-  $t('Escolha as tabelas. Com uma coluna de data de alteração, o Hub lê só o que mudou.'),
-  $t('O Hub encontrou dados pessoais. Escolha o que fazer com eles e veja o resultado na hora.'),
+  $t('Escolha as tabelas. Com uma coluna de data de alteração, o Rowstream lê só o que mudou.'),
+  $t('O Rowstream encontrou dados pessoais. Escolha o que fazer com eles e veja o resultado na hora.'),
   $t('Para onde os dados vão e com que frequência.'),
   $t('Tudo roda sozinho no horário escolhido. Aqui você vê cada etapa, como no painel.'),
   $t('Dados prontos para relatório, BI ou IA. E se algo falhar, chega um alerta no celular.'),
@@ -278,12 +278,12 @@ const dica = computed(() => [
           </div>
           <div class="cel">
             <div class="tela">
-              <small class="app">{{ $t('DED AI Hub · agora') }}</small>
+              <small class="app">{{ $t('Rowstream · agora') }}</small>
               <strong>{{ $t('Concluído: {p0}', { p0: (fonte?.nome || $t('ERP da empresa')) }) }}</strong>
               <span>{{ $t('{p0} linhas atualizadas', { p0: (fmt(totalLinhas)) }) }}</span>
             </div>
             <div class="tela alerta-cel">
-              <small class="app">{{ $t('DED AI Hub · ontem') }}</small>
+              <small class="app">{{ $t('Rowstream · ontem') }}</small>
               <strong>{{ $t('Falhou: CRM comercial') }}</strong>
               <span>{{ $t('Senha alterada na origem. Atualize o acesso.') }}</span>
             </div>
@@ -297,7 +297,7 @@ const dica = computed(() => [
           </div>
           <div class="linha botoes">
             <button class="btn" @click="recomecar">{{ $t('Ver de novo') }}</button>
-            <a :href="props.linkZap($t('Olá! Vi a demonstração do Hub e quero integrar os dados da minha empresa.'))" target="_blank" rel="noopener" class="btn btn-primario" @click="emit('contato', 'demo')">{{ $t('Quero a minha integração') }}</a>
+            <a :href="props.linkZap($t('Olá! Vi a demonstração do Rowstream e quero integrar os dados da minha empresa.'))" target="_blank" rel="noopener" class="btn btn-primario" @click="emit('contato', 'demo')">{{ $t('Quero a minha integração') }}</a>
           </div>
         </div>
       </div>

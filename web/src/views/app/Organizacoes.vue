@@ -71,7 +71,7 @@ const CLS = { ativa: 'ok', teste: 'aviso', suspensa: 'erro', cancelada: '' }
 
 <template>
   <section>
-    <Cabecalho :titulo="$t('Organizações')" :subtitulo="$t('Clientes do Hub: plano, situação e cobrança.')" />
+    <Cabecalho :titulo="$t('Organizações')" :subtitulo="$t('Clientes do Rowstream: plano, situação e cobrança.')" />
     <p v-if="erro" class="alerta">{{ erro }}</p>
     <p v-if="ok" class="alerta ok">{{ ok }}</p>
 

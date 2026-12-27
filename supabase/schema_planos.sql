@@ -1,15 +1,15 @@
 -- =====================================================================================
--- DED AI Hub · schema_planos.sql
+-- Rowstream · schema_planos.sql
 -- Planos (como o Airbyte: um núcleo aberto e planos pagos) e edição da instalação.
 --
 --   Community   grátis, instalado na máquina do cliente (docker compose, licença ELv2):
 --               painel, todos os conectores, LGPD, agenda, logs e alertas, 1 organização,
 --               sem cobrança por execução. Papel Tech lead e Construtor com IA ficam de fora.
---   Essencial   nuvem DED AI, créditos por mês, suporte por e-mail.
+--   Essencial   Rowstream Cloud, créditos por mês, suporte por e-mail.
 --   Premium     + Construtor com IA, papel Tech lead, agenda de 15 min, suporte prioritário.
 --   Enterprise  + várias organizações, SLA e suporte definidos em contrato, opção de instalar no cliente.
 --
---   config      edicao ('cloud' na hub.dedai.com.br, 'community' ou 'autogerida' na máquina do
+--   config      edicao ('cloud' na rowstream.com.br, 'community' ou 'autogerida' na máquina do
 --               cliente) e a licença validada pelo "hub instalar" (HUB_LICENSE_KEY).
 --
 -- Os ids antigos ficam (profissional = Premium, empresa = Enterprise): só mudam nome e preço.
@@ -75,7 +75,7 @@ from (values
      'Grátis para sempre na sua máquina. Núcleo completo para 1 organização, até 5 usuários e 10 conexões.'),
   ('teste',        'Teste grátis', 0,            null,          100,         0,             2,         false, 0,
      '{"construtor_ia": false, "papeis_avancados": false, "multi_org": false, "agenda_minima_min": 1440, "suporte": "email"}',
-     '14 dias na nuvem DED AI, sem cartão.'),
+     '14 dias no Rowstream Cloud, sem cartão.'),
   ('essencial',    'Essencial',    249,          212,           1000,        0.30,          10,        false, 1,
      '{"construtor_ia": false, "papeis_avancados": false, "multi_org": false, "agenda_minima_min": 60, "suporte": "email"}',
      'Para as primeiras integrações, sem servidor para cuidar.'),
@@ -131,7 +131,7 @@ begin
   limite := coalesce((lic->>'organizacoes')::int, 1);
   select count(*) into total from "HubDedAI".organizacoes;
   if total >= limite then
-    raise exception 'Esta instalação permite % organização(ões). Várias organizações fazem parte do plano Enterprise (hub.dedai.com.br/#precos).', limite
+    raise exception 'Esta instalação permite % organização(ões). Várias organizações fazem parte do plano Enterprise (rowstream.com.br/#precos).', limite
       using errcode = '23514';
   end if;
   new.plano_id := coalesce(lic->>'plano', 'community');
@@ -183,7 +183,7 @@ begin
   select count(*) into total from "HubDedAI".membros
     where organizacao_id = p_org and (p_user is null or user_id is distinct from p_user);
   if total >= limite then
-    raise exception 'A versão Community permite até % usuários por instalação. Para mais pessoas ou várias equipes, veja os planos em hub.dedai.com.br/#precos.', limite
+    raise exception 'A versão Community permite até % usuários por instalação. Para mais pessoas ou várias equipes, veja os planos em rowstream.com.br/#precos.', limite
       using errcode = '23514';
   end if;
 end $$;
@@ -214,7 +214,7 @@ begin
   select id into uid from auth.users where lower(email) = lower(trim(p_email));
   perform "HubDedAI"._checar_limite_usuarios(p_organizacao, uid);
   if uid is not null and "HubDedAI"._conta_do_obras(uid) and not "HubDedAI"._equipe_ded_ai(uid) then
-    raise exception 'Este e-mail já tem conta no Obras. Para o Hub, use outro e-mail.';
+    raise exception 'Este e-mail já tem conta no Obras. Para o Rowstream, use outro e-mail.';
   end if;
   return "HubDedAI".pedir_tarefa_interna(p_organizacao, 'convidar_usuario',
     jsonb_build_object('email', lower(trim(p_email)), 'papel', p_papel, 'nome', p_nome));
@@ -238,7 +238,7 @@ begin
     if not "HubDedAI".eh_super_admin() then raise exception 'Só a equipe DED AI usa o construtor.'; end if;
     if "HubDedAI".edicao() <> 'cloud'
        and not coalesce(("HubDedAI".licenca()->'recursos'->>'construtor_ia')::boolean, false) then
-      raise exception 'O Construtor com IA faz parte dos planos Premium e Enterprise (hub.dedai.com.br/#precos).';
+      raise exception 'O Construtor com IA faz parte dos planos Premium e Enterprise (rowstream.com.br/#precos).';
     end if;
   elsif org is null or not "HubDedAI".pode_editar(org) then
     raise exception 'Sem permissão.';

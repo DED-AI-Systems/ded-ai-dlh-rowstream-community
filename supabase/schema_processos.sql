@@ -1,6 +1,6 @@
 -- =====================================================================================
--- DED AI Hub · schema_processos.sql
--- Processos: cada conexão do Hub vira uma DAG no Airflow (ingest → refine → entrega), gerada
+-- Rowstream · schema_processos.sql
+-- Processos: cada conexão do Rowstream vira uma DAG no Airflow (ingest → refine → entrega), gerada
 -- sozinha a partir deste banco. As fontes públicas da DED AI (RFB, ANEEL, PGFN...) também
 -- aparecem aqui, só para a equipe DED AI.
 --
@@ -312,7 +312,7 @@ returns jsonb language plpgsql security definer set search_path = "HubDedAI", pu
 declare p "HubDedAI".processos; e "HubDedAI".execucoes; i int := 0; et text;
 begin
   select * into p from "HubDedAI".processos where dag_id = p_dag_id;
-  if p.id is null then raise exception 'Processo % não existe no Hub.', p_dag_id; end if;
+  if p.id is null then raise exception 'Processo % não existe no Rowstream.', p_dag_id; end if;
   if p_execucao is not null then
     select * into e from "HubDedAI".execucoes where id = p_execucao and processo_id = p.id;
   end if;

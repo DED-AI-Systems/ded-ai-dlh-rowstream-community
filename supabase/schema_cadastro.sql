@@ -1,10 +1,10 @@
 -- =====================================================================================
--- DED AI Hub · schema_cadastro.sql
--- Cadastro self-service na nuvem (hub.dedai.com.br/app/criar-conta): quem cria a conta pelo Hub
+-- Rowstream · schema_cadastro.sql
+-- Cadastro self-service na nuvem (rowstream.com.br/app/criar-conta): quem cria a conta pelo Rowstream
 -- (metadado sistema = 'hub') ganha na hora uma organização no plano Teste (14 dias) e vira o admin.
 -- Guarda o aceite dos Termos de Uso, da Política de Privacidade e do DPA (versão e data).
 -- Fora da nuvem (instalação própria) não faz nada: lá não há cadastro aberto.
--- Contas do Obras (mesmo Supabase) nunca ganham organização no Hub.
+-- Contas do Obras (mesmo Supabase) nunca ganham organização no Rowstream.
 -- =====================================================================================
 
 set search_path = "HubDedAI", public, extensions;
@@ -44,7 +44,7 @@ begin
     insert into "HubDedAI".aceites_termos (user_id, documento, versao)
       select new.id, d, versao from unnest(array['termos','privacidade','dpa']) d;
   exception when others then
-    -- O cadastro do login nunca falha por causa do Hub: a conta fica sem organização e a equipe vê o aviso.
+    -- O cadastro do login nunca falha por causa do Rowstream: a conta fica sem organização e a equipe vê o aviso.
     raise warning 'cadastro_hub: não criei a organização de %: %', new.email, sqlerrm;
   end;
   return new;

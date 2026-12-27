@@ -1,15 +1,15 @@
-# Política de Privacidade do Hub
+# Política de Privacidade do Rowstream
 
 **Versão 1.0 · vigente a partir de [data de publicação]**
 
 > Rascunho para revisão jurídica. Os campos entre colchetes precisam ser preenchidos antes da publicação.
 
-Esta Política explica como a **JOHANN HERBERT JERONIMO ALBINO LTDA** (DED AI Systems), CNPJ [CNPJ], trata dados pessoais no site hub.dedai.com.br, no painel do Hub e no app do Hub para celular.
+Esta Política explica como a **JOHANN HERBERT JERONIMO ALBINO LTDA** (DED AI Systems), CNPJ [CNPJ], trata dados pessoais no site rowstream.com.br, no painel do Rowstream e no app do Rowstream para celular.
 
 ## 1. Dois papéis diferentes
 
-- **Dados da sua conta** (quem acessa o Hub, como usa e como paga): a DED AI é **controladora** e esta Política se aplica.
-- **Dados que a sua empresa integra pelo Hub** (os registros que vêm dos sistemas da sua empresa): a sua empresa é a controladora e a DED AI é **operadora**. Esse tratamento segue as instruções da sua empresa e o **Acordo de Tratamento de Dados** (hub.dedai.com.br/dpa). Pedidos de titulares sobre esses dados devem ser feitos à empresa controladora, que a DED AI auxilia.
+- **Dados da sua conta** (quem acessa o Rowstream, como usa e como paga): a DED AI é **controladora** e esta Política se aplica.
+- **Dados que a sua empresa integra pelo Rowstream** (os registros que vêm dos sistemas da sua empresa): a sua empresa é a controladora e a DED AI é **operadora**. Esse tratamento segue as instruções da sua empresa e o **Acordo de Tratamento de Dados** (rowstream.com.br/dpa). Pedidos de titulares sobre esses dados devem ser feitos à empresa controladora, que a DED AI auxilia.
 
 ## 2. Que dados tratamos como controladora
 
@@ -18,8 +18,9 @@ Esta Política explica como a **JOHANN HERBERT JERONIMO ALBINO LTDA** (DED AI Sy
 | Nome, e-mail, empresa, cargo e telefone | Cadastro, convite ou contato | Criar e manter a conta, autenticar, falar com você |
 | Dados de cobrança e da empresa (razão social, CNPJ, endereço, e-mail financeiro) | Configurações da organização | Emitir notas e cobrar |
 | Registros de acesso e uso (IP, data e hora, ações no painel, execuções) | Gerados pelo uso | Segurança, auditoria, suporte e cumprimento do Marco Civil da Internet |
-| Token de notificação do celular | App do Hub | Enviar alertas de falha e de volta ao normal |
+| Token de notificação do celular | App do Rowstream | Enviar alertas de falha e de volta ao normal |
 | Mensagens de contato | WhatsApp ou e-mail | Responder e negociar |
+| Aviso de uso das instalações próprias: identificador aleatório da instalação e versão; com licença, também o nome do cliente da licença, o plano, a validade e contadores (organizações, usuários, conexões e execuções do dia) | Enviado automaticamente pelo Rowstream instalado pelo cliente, na ativação e uma vez por dia | Controlar o uso das licenças e saber quais versões estão em uso. Não inclui dados integrados nem dados pessoais. O Community envia só a versão e pode desligar |
 | Dados de navegação no site (opcional) | Google Analytics, se ativado | Medir o interesse nas páginas, de forma agregada |
 
 Não vendemos dados pessoais e não os usamos para publicidade de terceiros.
@@ -38,7 +39,7 @@ Usamos fornecedores que tratam dados em nosso nome (suboperadores):
 | Fornecedor | Uso | Local |
 |---|---|---|
 | Amazon Web Services | Processamento das integrações, lakehouse, logs | EUA |
-| Supabase | Banco de dados do Hub e autenticação | EUA |
+| Supabase | Banco de dados do Rowstream e autenticação | EUA |
 | Netlify | Hospedagem do site e do painel | EUA |
 | Cloudflare | Verificação anti-robô (Turnstile) e rede | Global |
 | Expo | Entrega das notificações do app | EUA |
@@ -56,7 +57,7 @@ Parte dos fornecedores fica fora do Brasil, principalmente nos EUA. Essas transf
 
 - Dados da conta: enquanto a conta estiver ativa e por até 5 anos depois, para defesa em eventuais processos e obrigações fiscais.
 - Registros de acesso: no mínimo 6 meses.
-- Dados integrados pelo Hub: conforme o Acordo de Tratamento de Dados; eliminados em até 30 dias após o encerramento.
+- Dados integrados pelo Rowstream: conforme o Acordo de Tratamento de Dados; eliminados em até 30 dias após o encerramento.
 
 ## 7. Segurança
 

@@ -246,7 +246,7 @@ class LakehouseDestination(DestinationConnector):
             "AWS access key",
             required=False,
             advanced=True,
-            help="Vazio = usa a role do Hub (recomendado).",
+            help="Vazio = usa a role do Rowstream (recomendado).",
         ),
         Field("aws_secret_access_key", "AWS secret key", type="password", secret=True, required=False, advanced=True),
     ]

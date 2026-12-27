@@ -1,17 +1,17 @@
-# DED AI Hub · Community
+# Rowstream · Community
 
-![DED AI Hub Community: painel com o diagrama de uma conexão](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-dlh-hub-open-source/main/docs/img/hero.png)
+![Rowstream Community: painel com o diagrama de uma conexão](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-dlh-hub-open-source/main/docs/img/hero.png)
 
 Integração de dados sem burocracia, na sua máquina. Conecte bancos, planilhas, ERPs, APIs e dados públicos
 do Brasil e entregue tudo organizado num lakehouse ou no seu banco (Postgres, MySQL, SQL Server, Oracle, MongoDB…), com a proteção de dados pessoais
 (LGPD) feita antes de os dados chegarem ao destino.
 
-Esta é a edição aberta do [DED AI Hub](https://hub.dedai.com.br): o mesmo painel e os mesmos conectores da
-nuvem DED AI, para rodar no seu servidor, grátis.
+Esta é a edição aberta do [Rowstream](https://rowstream.com.br): o mesmo painel e os mesmos conectores da
+Rowstream Cloud, para rodar no seu servidor, grátis.
 
 | | Community | Essencial | Premium | Enterprise |
 |---|---|---|---|---|
-| Onde roda | Sua máquina | Nuvem DED AI | Nuvem DED AI | Nuvem DED AI ou a sua |
+| Onde roda | Sua máquina | Rowstream Cloud | Rowstream Cloud | Rowstream Cloud ou a sua |
 | Preço | Grátis | R$ 249/mês | R$ 990/mês | a partir de R$ 3.900/mês |
 | Conectores, LGPD, agenda, logs e alertas | ✓ | ✓ | ✓ | ✓ |
 | Usuários | até 5 | ilimitados | ilimitados | ilimitados |
@@ -21,7 +21,7 @@ nuvem DED AI, para rodar no seu servidor, grátis.
 | Várias organizações | | | | ✓ |
 | Suporte | **Sem suporte** | E-mail | Prioritário | Dedicado, SLA em contrato |
 
-Detalhes e plano anual em [hub.dedai.com.br/#precos](https://hub.dedai.com.br/#precos).
+Detalhes e plano anual em [rowstream.com.br/#precos](https://rowstream.com.br/#precos).
 
 ## Como é
 
@@ -44,13 +44,13 @@ docker compose up -d
 ```
 
 O `docker compose up` baixa as imagens prontas do Docker Hub
-([dedaisystems/ded-ai-hub-web](https://hub.docker.com/r/dedaisystems/ded-ai-hub-web) e
-[dedaisystems/ded-ai-hub-worker](https://hub.docker.com/r/dedaisystems/ded-ai-hub-worker)); as mesmas estão em
+([dedaisystems/rowstream-web](https://hub.docker.com/r/dedaisystems/rowstream-web) e
+[dedaisystems/rowstream-worker](https://hub.docker.com/r/dedaisystems/rowstream-worker)); as mesmas estão em
 `ghcr.io/ded-ai-systems` (use `HUB_IMAGENS=ghcr.io/ded-ai-systems` no `.env`). Só as imagens:
 
 ```bash
-docker pull dedaisystems/ded-ai-hub-web
-docker pull dedaisystems/ded-ai-hub-worker
+docker pull dedaisystems/rowstream-web
+docker pull dedaisystems/rowstream-worker
 ```
 
 O painel abre no endereço que você informou (porta 8080). Entre com o e-mail do admin e a senha que o
@@ -115,7 +115,7 @@ quiser atualizar; `HUB_VERSAO=1.0` recebe só as correções da 1.0.
 
 ## Banco de dados próprio (opcional)
 
-Por padrão o Hub usa o PostgreSQL que vem junto (serviço `db`) e você não precisa fazer nada. Se a sua
+Por padrão o Rowstream usa o PostgreSQL que vem junto (serviço `db`) e você não precisa fazer nada. Se a sua
 empresa prefere um PostgreSQL dela (Amazon RDS, Aurora, Azure, Google Cloud SQL ou um servidor próprio),
 escolha a opção 2 no `./configurar.sh`, ou passe os dados direto:
 
@@ -130,9 +130,9 @@ O script gera o `banco-externo.sql`, com as senhas desta instalação, e mostra 
    ```bash
    psql "host=meubanco... port=5432 dbname=hub user=<seu admin> sslmode=require" -f banco-externo.sql
    ```
-   Ele cria só os papéis e schemas do Hub (`hub_admin`, login e API do painel) e as extensões `pgcrypto` e
+   Ele cria só os papéis e schemas do Rowstream (`hub_admin`, login e API do painel) e as extensões `pgcrypto` e
    `uuid-ossp`. Não mexe no que já existe e pode rodar de novo. Não precisa de superusuário.
-3. Libere a porta do banco para a máquina do Hub (security group ou firewall).
+3. Libere a porta do banco para a máquina do Rowstream (security group ou firewall).
 4. `docker compose up -d`. O compose sobe sem o PostgreSQL local, e a instalação cria as tabelas no seu banco.
 
 Perdeu o `banco-externo.sql`? `./configurar.sh --script-banco` gera de novo a partir do `.env`. O arquivo
@@ -156,6 +156,13 @@ Premium ou Enterprise rodando aqui: a DED AI envia uma chave `HUBL1....`. Coloqu
 no `.env` e rode `docker compose up -d`. Os recursos do plano aparecem no painel, sem reinstalar.
 Para conferir a chave: `docker compose run --rm worker hub licenca verificar`.
 
+O Rowstream avisa a DED AI quando a licença é ativada e uma vez por dia (versão e contadores de uso, nunca os
+seus dados). Libere a saída para `https://rowstream.com.br`. Servidor sem internet: rode
+`docker compose exec worker hub licenca relatorio` e envie o texto para a DED AI, que faz a ativação manual.
+
+A Community manda só a versão e um identificador aleatório, uma vez por dia; `HUB_CHECKIN=desligado` no `.env`
+desliga (detalhes em TERMOS-DE-USO.md).
+
 ## Desenvolver
 
 ```bash
@@ -171,11 +178,11 @@ Contribuições são bem-vindas: abra uma issue antes de mudanças grandes.
 
 A edição Community **não tem suporte da DED AI**: instalação, atualização, backup e problemas ficam por
 conta de quem instala. Você pode abrir uma issue para relatar um bug, sem prazo nem garantia de resposta.
-Para suporte com prazo, contrate um plano pago em [hub.dedai.com.br/#precos](https://hub.dedai.com.br/#precos).
+Para suporte com prazo, contrate um plano pago em [rowstream.com.br/#precos](https://rowstream.com.br/#precos).
 
 ## Licença
 
-[Elastic License 2.0](LICENSE) (ELv2), a mesma do Airbyte. Você pode usar, alterar e rodar o Hub na sua
+[Elastic License 2.0](LICENSE) (ELv2), a mesma do Airbyte. Você pode usar, alterar e rodar o Rowstream na sua
 empresa, inclusive em produção. Não pode oferecê-lo a terceiros como serviço gerenciado, nem remover ou
 contornar a verificação da chave de licença, que também controla os limites da Community (5 usuários e
 10 conexões). Veja o [termo de uso](TERMOS-DE-USO.md): várias equipes na mesma empresa usam um plano pago.

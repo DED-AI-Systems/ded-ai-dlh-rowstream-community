@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
-# DED AI Hub · imagens da instalação própria (Community ou com licença).
-#   docker build --target web    -t ghcr.io/ded-ai-systems/ded-ai-hub-web .
-#   docker build --target worker -t ghcr.io/ded-ai-systems/ded-ai-hub-worker .
+# Rowstream · imagens da instalação própria (Community ou com licença).
+#   docker build --target web    -t ghcr.io/ded-ai-systems/rowstream-web .
+#   docker build --target worker -t ghcr.io/ded-ai-systems/rowstream-worker .
 ARG PYTHON_VERSION=3.14
 
 # ---------------------------------------------------------------- painel (Vue)
@@ -20,7 +20,7 @@ COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --chmod=755 nginx/40-hub-config.sh /docker-entrypoint.d/40-hub-config.sh
 COPY --from=painel /web/dist /usr/share/nginx/html
 RUN chmod -R a+rX /usr/share/nginx/html
-LABEL org.opencontainers.image.title="ded-ai-hub-web" \
+LABEL org.opencontainers.image.title="rowstream-web" \
       org.opencontainers.image.source="https://github.com/DED-AI-Systems/ded-ai-dlh-hub-open-source" \
       org.opencontainers.image.licenses="Elastic-2.0" \
       org.opencontainers.image.version="${VERSAO}"
@@ -45,7 +45,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH=/opt/venv/bin:$PATH \
 COPY --from=build /opt/venv /opt/venv
 COPY supabase /opt/hub/supabase
 RUN chmod -R a+rX /opt/hub /opt/venv
-LABEL org.opencontainers.image.title="ded-ai-hub-worker" \
+LABEL org.opencontainers.image.title="rowstream-worker" \
       org.opencontainers.image.source="https://github.com/DED-AI-Systems/ded-ai-dlh-hub-open-source" \
       org.opencontainers.image.licenses="Elastic-2.0" \
       org.opencontainers.image.version="${VERSAO}"

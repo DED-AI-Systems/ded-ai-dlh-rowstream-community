@@ -11,3 +11,4 @@ schema_planos.sql
 schema_downloads.sql
 schema_frescor.sql
 schema_cadastro.sql
+schema_licencas.sql

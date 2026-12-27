@@ -239,7 +239,7 @@ def friendly(exc: Exception) -> str:
         or "could not connect" in lowered
         or "connection refused" in lowered
     ):
-        return "o servidor não respondeu. Confira o endereço, a porta e se o IP do Hub está liberado no firewall."
+        return "o servidor não respondeu. Confira o endereço, a porta e se o IP do Rowstream está liberado no firewall."
     if "does not exist" in lowered or "unknown database" in lowered:
         return "o banco informado não existe."
     return text[:300]

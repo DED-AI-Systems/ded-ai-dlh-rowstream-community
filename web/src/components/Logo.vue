@@ -1,6 +1,6 @@
 <script setup>
-// Logotipo do Hub (produto da DED AI): "hub e raios", o centro que liga os sistemas; o ponto dourado é o
-// destino. O nome do produto, Hub, vem em destaque; DED AI (a empresa) fica em cima, menor.
+// Logotipo do Rowstream (produto da DED AI): "hub e raios", o centro que liga os sistemas; o ponto dourado é o
+// destino. O nome do produto, Rowstream, vem em destaque; DED AI (a empresa) fica em cima, menor.
 // tema "claro" (fundo claro) ou "escuro" (fundo escuro); nome=false mostra só o símbolo.
 defineProps({ tema: { type: String, default: 'claro' }, altura: { type: Number, default: 28 }, nome: { type: Boolean, default: true } })
 const C = {
@@ -11,7 +11,7 @@ const C = {
 
 <template>
   <span class="logo" :style="{ gap: altura * 0.34 + 'px' }">
-    <svg :width="altura" :height="altura" viewBox="0 0 120 120" role="img" :aria-hidden="nome ? 'true' : undefined" :aria-label="nome ? undefined : 'Hub · DED AI'">
+    <svg :width="altura" :height="altura" viewBox="0 0 120 120" role="img" :aria-hidden="nome ? 'true' : undefined" :aria-label="nome ? undefined : 'Rowstream · DED AI'">
       <path d="M60.00 41.00 L60.00 20.00 M76.45 50.50 L94.64 40.00 M76.45 69.50 L94.64 80.00 M60.00 79.00 L60.00 100.00 M43.55 69.50 L25.36 80.00 M43.55 50.50 L25.36 40.00" :stroke="C[tema].cor" stroke-width="7" stroke-linecap="round" fill="none"/>
       <circle cx="60.00" cy="20.00" r="10" :fill="C[tema].cor"/>
       <circle cx="94.64" cy="40.00" r="10" :fill="C[tema].ouro"/>
@@ -21,9 +21,9 @@ const C = {
       <circle cx="25.36" cy="40.00" r="10" :fill="C[tema].cor"/>
       <path d="M60 40 a20 20 0 1 0 0.001 0 Z M60 52 a8 8 0 1 1 -0.001 0 Z" :fill="C[tema].cor" fill-rule="evenodd"/>
     </svg>
-    <span v-if="nome" class="nome" :aria-label="'Hub · DED AI'">
+    <span v-if="nome" class="nome" :aria-label="'Rowstream · DED AI'">
       <small class="ded" :style="{ fontSize: Math.max(8.5, altura * 0.3) + 'px', color: C[tema].texto }">DED AI</small>
-      <strong :style="{ fontSize: altura * 0.86 + 'px', color: C[tema].hub }">Hub</strong>
+      <strong :style="{ fontSize: altura * 0.72 + 'px', color: C[tema].hub }">Rowstream</strong>
     </span>
   </span>
 </template>

@@ -34,6 +34,7 @@ const routes = [
       app('configuracoes', 'Configuracoes'),
       app('organizacoes', 'Organizacoes', { superAdmin: true }),
       app('auditoria', 'Auditoria'),
+      app('licencas', 'Licencas', { superAdmin: true }),
     ],
   },
   { path: '/:p(.*)*', redirect: NUVEM ? '/' : '/app' },

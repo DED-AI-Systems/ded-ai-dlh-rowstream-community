@@ -185,7 +185,7 @@ async function copiar() { try { await navigator.clipboard.writeText(link.value);
         <FormularioCampos v-model="valores" :campos="conector.campos" :preenchidos="item?.segredos_campos || []" />
       </fieldset>
 
-      <p class="muted pequeno seguranca">{{ $t('🔒 Senhas e chaves ficam cifradas no cofre do Hub e nunca voltam para a tela.') }}</p>
+      <p class="muted pequeno seguranca">{{ $t('🔒 Senhas e chaves ficam cifradas no cofre do Rowstream e nunca voltam para a tela.') }}</p>
       <div v-if="store.podeEditar" class="linha">
         <span class="espaco" />
         <button class="btn btn-primario" :disabled="salvando">

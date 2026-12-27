@@ -4,19 +4,20 @@
 
 > Rascunho para revisão jurídica. Os campos entre colchetes precisam ser preenchidos antes da publicação.
 
-Este Acordo faz parte dos Termos de Uso do Hub e regula o tratamento de dados pessoais que a **JOHANN HERBERT JERONIMO ALBINO LTDA** (DED AI Systems), CNPJ [CNPJ] ("Operadora"), realiza em nome do Cliente ("Controlador") ao executar as integrações do Hub. Contratos assinados que tratem do mesmo assunto prevalecem sobre este Acordo no que conflitarem.
+Este Acordo faz parte dos Termos de Uso do Rowstream e regula o tratamento de dados pessoais que a **JOHANN HERBERT JERONIMO ALBINO LTDA** (DED AI Systems), CNPJ [CNPJ] ("Operadora"), realiza em nome do Cliente ("Controlador") ao executar as integrações do Rowstream. Contratos assinados que tratem do mesmo assunto prevalecem sobre este Acordo no que conflitarem.
 
 ## 1. Objeto e escopo
 
 1. **Finalidade**: ler dados dos sistemas indicados pelo Controlador, aplicar a política de proteção de dados pessoais escolhida por ele em cada conexão e entregar o resultado no destino indicado, no horário configurado.
 2. **Titulares**: clientes, funcionários, fornecedores e demais pessoas cujos dados existam nos sistemas de origem do Controlador.
-3. **Dados**: os que o Controlador decidir integrar. O Hub detecta automaticamente CPF, CNPJ, e-mail, telefone, nome, endereço e data de nascimento e aplica a política escolhida (manter, mascarar, pseudonimizar ou remover) antes de gravar.
+3. **Dados**: os que o Controlador decidir integrar. O Rowstream detecta automaticamente CPF, CNPJ, e-mail, telefone, nome, endereço e data de nascimento e aplica a política escolhida (manter, mascarar, pseudonimizar ou remover) antes de gravar.
 4. **Dados sensíveis**: o Controlador não deve integrar dados sensíveis (art. 5º, II, da LGPD) sem base legal e sem avisar a Operadora.
 5. **Duração**: enquanto durar a prestação do serviço, mais o prazo de devolução e eliminação do item 9.
+6. **Aviso de uso**: na instalação própria, o Rowstream envia à Operadora só um aviso de uso (identificador da instalação, versão, plano e contadores de uso). Esse aviso não contém dados do Controlador nem dados pessoais e não faz parte do tratamento regido por este Acordo.
 
 ## 2. Instruções do Controlador
 
-1. A Operadora trata os dados somente conforme as instruções documentadas do Controlador: as configurações de cada conexão no Hub (fonte, tabelas, política LGPD, destino e agenda), estes Termos e instruções escritas adicionais.
+1. A Operadora trata os dados somente conforme as instruções documentadas do Controlador: as configurações de cada conexão no Rowstream (fonte, tabelas, política LGPD, destino e agenda), estes Termos e instruções escritas adicionais.
 2. A Operadora avisará o Controlador se considerar que uma instrução viola a LGPD.
 3. O Controlador é responsável pela base legal e pela transparência perante os titulares.
 

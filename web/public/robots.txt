@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /app
 Disallow: /credenciais
-Sitemap: https://hub.dedai.com.br/sitemap.xml
+Sitemap: https://rowstream.com.br/sitemap.xml

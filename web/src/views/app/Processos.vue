@@ -2,7 +2,7 @@
 import ErroExecucao from '../../components/ErroExecucao.vue'
 import { ETAPAS, erroAmigavel } from '../../execucao.js'
 // Processos: cada conexão vira um pipeline no orquestrador (leitura → organização → entrega),
-// gerado do banco do Hub. Aqui a organização acompanha cada execução etapa por etapa.
+// gerado do banco do Rowstream. Aqui a organização acompanha cada execução etapa por etapa.
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import Cabecalho from '../../components/Cabecalho.vue'
 import StatusExecucao from '../../components/StatusExecucao.vue'
@@ -110,7 +110,7 @@ onUnmounted(() => clearInterval(timer))
     <template v-else-if="processos.length">
       <p v-if="store.nuvem" class="muted pequeno estado-orq">
         <span class="ponto-orq" :class="{ on: conectado }" />
-        {{ conectado ? $t('Orquestrador sincronizado com o Hub') : $t('Aguardando o orquestrador ler os processos (até alguns minutos depois de criar ou mudar uma conexão)') }}
+        {{ conectado ? $t('Orquestrador sincronizado com o Rowstream') : $t('Aguardando o orquestrador ler os processos (até alguns minutos depois de criar ou mudar uma conexão)') }}
       </p>
       <div v-for="p in processos" :key="p.id" class="cartao processo" :class="{ aberto: aberto === p.id }">
         <div class="cab clicavel" @click="aberto = aberto === p.id ? null : p.id">

@@ -1,5 +1,5 @@
 <script setup>
-// Aviso de direitos autorais do DED AI Hub (rodapé do painel, login e páginas públicas).
+// Aviso de direitos autorais do Rowstream (rodapé do painel, login e páginas públicas).
 defineProps({ claro: { type: Boolean, default: false } })
 import { NUVEM } from '../edicao.js'
 import { t as $t } from '../i18n.js'
@@ -11,8 +11,8 @@ const ano = new Date().getFullYear()
   <p class="copyright" :class="{ claro }">
     {{ $t('© {p0} DED AI Systems.', { p0: (ano) }) }} <template v-if="NUVEM">{{ $t('Todos os direitos reservados.') }}</template>
     <template v-else>{{ $t('Licença') }} <a href="https://www.elastic.co/licensing/elastic-license" target="_blank" rel="noopener">{{ $t('Elastic 2.0') }}</a>.</template><br />
-    <a class="empresa" href="https://dedai.com.br" target="_blank" rel="noopener" :title="$t('Hub é um produto da DED AI Systems')">
-      <DedAiMarca :tema="claro ? 'escuro' : 'claro'" :altura="13" /><span>{{ $t('Hub é um produto da') }} <u>DED AI Systems</u></span></a>
+    <a class="empresa" href="https://dedai.com.br" target="_blank" rel="noopener" :title="$t('Rowstream é um produto da DED AI Systems')">
+      <DedAiMarca :tema="claro ? 'escuro' : 'claro'" :altura="13" /><span>{{ $t('Rowstream é um produto da') }} <u>DED AI Systems</u></span></a>
   </p>
 </template>
 

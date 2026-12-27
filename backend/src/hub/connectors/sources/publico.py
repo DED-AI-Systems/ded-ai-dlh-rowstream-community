@@ -31,7 +31,7 @@ from hub.connectors.base import (
 )
 from hub.connectors.sources.files import FileSource
 
-UA = {"User-Agent": "DED-AI-Hub/0.1 (+https://hub.dedai.com.br)"}
+UA = {"User-Agent": "Rowstream/0.1 (+https://rowstream.com.br)"}
 
 
 def _client() -> httpx.Client:

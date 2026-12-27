@@ -57,7 +57,7 @@ const LINKS = [['termos', 'Termos de uso'], ['privacidade', 'Política de privac
   <div class="legal">
     <header class="topo">
       <div class="conteiner linha">
-        <a href="/" class="marca" :aria-label="$t('DED AI Hub, página inicial')"><Logo :altura="28" /></a>
+        <a href="/" class="marca" :aria-label="$t('Rowstream, página inicial')"><Logo :altura="28" /></a>
         <span class="espaco" />
         <SeletorIdioma />
       </div>

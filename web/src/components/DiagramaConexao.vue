@@ -74,7 +74,7 @@ const onde = computed(() => {
   if (lakeDedAI.value) {
     return {
       titulo: $t('Lakehouse DED AI'),
-      texto: $t('Os dados ficam na nuvem da DED AI, em arquivos Parquet (formato aberto, lido por Power BI, Python, Spark e Athena), uma pasta por dia. Cada execução acrescenta arquivos novos, sem apagar o histórico.'),
+      texto: $t('Os dados ficam no Rowstream Cloud, em arquivos Parquet (formato aberto, lido por Power BI, Python, Spark e Athena), uma pasta por dia. Cada execução acrescenta arquivos novos, sem apagar o histórico.'),
       caminho: (s) => `hub/${orgSlug.value}/${cx}/${slug(s)}/dt=AAAA-MM-DD/part-…parquet`,
       sql: (s) => `select * from hub_${orgSlug.value}.${slug(`${orgSlug.value}__${cx}__${s}`)} where dt = '…'`,
     }

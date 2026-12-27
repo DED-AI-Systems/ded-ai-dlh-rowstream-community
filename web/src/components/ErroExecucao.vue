@@ -25,7 +25,7 @@ function fechar() {
 const msg = computed(() => (NUVEM ? mensagemCliente(props.erro) : props.erro ? erroAmigavel(props.erro).mensagem : ''))
 const equipe = computed(() => (store.superAdmin && (NUVEM || erroAmigavel(props.erro).tecnico) ? erroAmigavel(props.erro) : null))
 const contato = NUVEM
-  ? 'https://wa.me/5531983265605?text=' + encodeURIComponent($t('Olá! Uma execução do DED AI Hub está dando erro.'))
+  ? 'https://wa.me/5531983265605?text=' + encodeURIComponent($t('Olá! Uma execução do Rowstream está dando erro.'))
   : ''
 </script>
 <template>

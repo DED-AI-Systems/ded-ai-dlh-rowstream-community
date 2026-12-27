@@ -146,7 +146,7 @@ class Execucao(Base):
 
 
 class Processo(Base):
-    """Uma DAG do Airflow (conexão do Hub ou fonte pública da DED AI). Ver schema_processos.sql."""
+    """Uma DAG do Airflow (conexão do Rowstream ou fonte pública da DED AI). Ver schema_processos.sql."""
 
     __tablename__ = "processos"
     __table_args__ = {"schema": SCHEMA}

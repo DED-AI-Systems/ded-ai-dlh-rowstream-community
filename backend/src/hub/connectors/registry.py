@@ -101,7 +101,7 @@ def publish_catalog(session) -> int:
         row.titulo, row.categoria, row.descricao, row.campos = d["title"], d["category"], d["description"], d["fields"]
         row.tipo, row.ativo, row.atualizado_em = tipo, True, now()
         count += 1
-    # Instalação própria: o Lakehouse DED AI é da nuvem DED AI (bronze por organização na conta da DED AI).
+    # Instalação própria: o Lakehouse DED AI é do Rowstream Cloud (bronze por organização na conta da DED AI).
     session.flush()
     session.execute(
         text("""update "HubDedAI".conectores set ativo = false where id = 'dedai_lakehouse'
@@ -129,7 +129,7 @@ def catalog_sql() -> str:
         rows.append("  (" + ", ".join(valores) + ")")
     header = (
         "-- =====================================================================================\n"
-        "-- DED AI Hub · schema_catalogo.sql\n"
+        "-- Rowstream · schema_catalogo.sql\n"
         "-- Catálogo dos conectores embutidos (bancos, arquivos, APIs, SaaS, dados públicos e destinos),\n"
         "-- gerado do código do worker. O worker republica isto sozinho toda vez que inicia; este arquivo\n"
         "-- serve para o painel já mostrar os conectores antes do worker estar no ar.\n"

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Gera o .env da instalação própria do DED AI Hub: senhas, chave JWT e as chaves anon e service_role.
+# Gera o .env da instalação própria do Rowstream: senhas, chave JWT e as chaves anon e service_role.
 #   ./configurar.sh                                   pergunta e-mail do admin e endereço
 #   ./configurar.sh --email voce@empresa.com --url https://hub.empresa.com.br [--licenca HUBL1....]
-# Banco: por padrão o Hub usa o PostgreSQL que vem junto. Para usar um PostgreSQL seu (RDS, Aurora, Azure,
+# Banco: por padrão o Rowstream usa o PostgreSQL que vem junto. Para usar um PostgreSQL seu (RDS, Aurora, Azure,
 # Cloud SQL, servidor próprio...):
 #   ./configurar.sh --banco-externo --db-host meubanco.xxxx.rds.amazonaws.com [--db-porta 5432] [--db-nome hub] [--db-ssl require]
 # e o script gera o banco-externo.sql para você rodar uma vez no seu banco (com um usuário admin).
@@ -70,9 +70,9 @@ url="${url%/}"
 if [ -z "$email" ] && [ -t 0 ]; then read -r -p "E-mail do primeiro admin: " email; fi
 [ -n "$email" ] || { echo "Informe o e-mail do admin (--email)."; exit 1; }
 
-# Banco do Hub: o que vem junto (padrão) ou um PostgreSQL seu
+# Banco do Rowstream: o que vem junto (padrão) ou um PostgreSQL seu
 if [ -z "$externo" ] && [ -t 0 ]; then
-  echo "Banco do Hub (configurações, histórico e credenciais cifradas):"
+  echo "Banco do Rowstream (configurações, histórico e credenciais cifradas):"
   echo "  1) O PostgreSQL que vem junto, nesta máquina (recomendado para começar)"
   echo "  2) Um PostgreSQL meu (Amazon RDS, Aurora, Azure, Cloud SQL, servidor próprio...)"
   read -r -p "Escolha [1]: " op

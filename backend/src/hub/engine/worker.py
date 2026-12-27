@@ -2,7 +2,7 @@
 tarefas do painel.
 
 As filas são as tabelas execucoes e tarefas no Supabase (SELECT ... FOR UPDATE SKIP LOCKED):
-vários workers podem rodar juntos sem pegar o mesmo item. Na nuvem da DED AI o worker roda
+vários workers podem rodar juntos sem pegar o mesmo item. No Rowstream Cloud o worker roda
 na AWS; na instalação do cliente, na AWS do cliente (os dados não saem de lá).
 """
 
@@ -20,6 +20,7 @@ from hub.config import settings
 from hub.connectors.registry import publish_catalog
 from hub.db import session_scope
 from hub.engine.alertas import entregar_alertas, limpar_antigas
+from hub.engine.checkin import talvez_enviar as checkin
 from hub.engine.runner import run_execution
 from hub.engine.tasks import run_task
 from hub.models import Conexao, Execucao, Organizacao, Processo, Tarefa
@@ -125,6 +126,7 @@ def loop(once: bool = False) -> None:
         if time.monotonic() - last_recover > 600:
             recover_stale()
             limpar_antigas()
+            log.debug("check-in: %s", checkin())
             last_recover = time.monotonic()
         created = schedule_due()
         if created:

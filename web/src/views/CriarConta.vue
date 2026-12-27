@@ -48,7 +48,7 @@ async function criar() {
 <template>
   <main class="tela">
     <div class="cartao caixa">
-      <router-link to="/" class="marca" :aria-label="$t('DED AI Hub, página inicial')"><Logo :altura="30" /></router-link>
+      <router-link to="/" class="marca" :aria-label="$t('Rowstream, página inicial')"><Logo :altura="30" /></router-link>
       <SeletorIdioma class="idioma-entrar" />
       <template v-if="enviado">
         <h1>{{ $t('Confira o seu e-mail') }}</h1>

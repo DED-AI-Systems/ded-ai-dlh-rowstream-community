@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ded-ai-dlh-hub"
 version = "0.1.0"
-description = "DED AI Hub (hub.dedai.com.br): worker de sincronização (o painel e o banco ficam no Supabase)"
+description = "Rowstream (rowstream.com.br): worker de sincronização (o painel e o banco ficam no Supabase)"
 requires-python = ">=3.14"
 dependencies = [
     "sqlalchemy>=2.1",

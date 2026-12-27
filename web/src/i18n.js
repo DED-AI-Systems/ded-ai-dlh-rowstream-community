@@ -1,4 +1,4 @@
-// Idiomas do Hub: português (padrão), espanhol e inglês, sem biblioteca.
+// Idiomas do Rowstream: português (padrão), espanhol e inglês, sem biblioteca.
 // O texto em português é a chave: t('Conexões') devolve a tradução do idioma escolhido ou o
 // próprio texto. Variáveis entre chaves: t('{n} de {total} usuários', { n: 3, total: 5 }).
 // Trocar o idioma grava a escolha e recarrega a página (assim até os textos fixos mudam).

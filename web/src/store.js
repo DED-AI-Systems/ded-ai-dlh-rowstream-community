@@ -36,7 +36,7 @@ export const store = reactive({
   get nuvem() { return this.instancia.edicao === 'cloud' },
   get temConstrutor() { return this.superAdmin && (this.nuvem || !!this.instancia.licenca?.recursos?.construtor_ia) },
   get nomeEdicao() {
-    if (this.nuvem) return ''
+    if (this.nuvem) return 'Cloud'
     const l = this.instancia.licenca
     return l ? $t('{v0} · instalação própria', { v0: (({ essencial: 'Essencial', profissional: 'Premium', empresa: 'Enterprise' })[l.plano] || l.plano) }) : 'Community'
   },                                                     // rodar e cancelar
@@ -61,7 +61,7 @@ export const PAPEIS = [
 ]
 export const nomePapel = (id) => (id === 'super' ? $t('Super admin') : PAPEIS.find(p => p.id === id)?.nome || id)
 
-const SEM_ACESSO = $t('Esta conta não tem acesso ao DED AI Hub. Se ela é do Obras, use outro e-mail ou fale com a DED AI.')
+const SEM_ACESSO = $t('Esta conta não tem acesso ao Rowstream. Se ela é do Obras, use outro e-mail ou fale com a DED AI.')
 
 export async function carregarInstancia() {
   try {
@@ -75,7 +75,7 @@ export async function carregarSessao() {
   const { data } = await supabase.auth.getSession()
   store.user = data.session?.user || null
   if (store.user) {
-    // Mesmo login do Supabase do Obras: só entra quem é do Hub (ou da equipe DED AI)
+    // Mesmo login do Supabase do Obras: só entra quem é do Rowstream (ou da equipe DED AI)
     const { data: ok, error } = await supabase.rpc('tem_acesso_hub')
     if (error || !ok) {
       store.bloqueio = error ? $t('Não foi possível conferir o seu acesso. Tente de novo.') : SEM_ACESSO

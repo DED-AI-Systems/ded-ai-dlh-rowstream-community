@@ -12,7 +12,7 @@ import { t as $t, LOCALE } from '../i18n.js'
 const router = useRouter()
 const route = useRoute()
 // Sem organização ainda: só as páginas da equipe DED AI abrem (para criar a primeira)
-const semOrg = computed(() => !store.orgs.length && !(store.superAdmin && ['/app/organizacoes', '/app/construtor', '/app/auditoria'].includes(route.path)))
+const semOrg = computed(() => !store.orgs.length && !(store.superAdmin && ['/app/organizacoes', '/app/construtor', '/app/auditoria', '/app/licencas'].includes(route.path)))
 const nav = computed(() => [
   { to: '/app/painel', label: $t('Painel'), icone: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z' },
   { to: '/app/conexoes', label: $t('Conexões'), icone: 'M4 12h6m4 0h6M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0' },
@@ -24,6 +24,7 @@ const nav = computed(() => [
   { to: '/app/configuracoes', label: $t('Configurações'), icone: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.2-1.3L14.3 3h-4l-.4 2.4a7.4 7.4 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7.4 7.4 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3Z' },
 ])
 const navSuper = [
+  ...(store.nuvem ? [{ to: '/app/licencas', label: $t('Licenças'), icone: 'M15 7a3 3 0 1 1-3 3m3-3a3 3 0 0 0-3 3m3-3h.01M12 10 4 18v2h3l1-1v-2h2v-2h2l1.5-1.5' }] : []),
   { to: '/app/organizacoes', label: $t('Organizações'), icone: 'M4 21V7l8-4 8 4v14M9 21v-6h6v6' },
   { to: '/app/auditoria', label: $t('Auditoria'), icone: 'M9 12h6M9 16h6M7 3h10l2 3v15H5V6Z' },
 ]
@@ -42,7 +43,7 @@ async function sair() { await supabase.auth.signOut(); router.push('/app/entrar'
 <template>
   <div class="app">
     <aside class="menu">
-      <router-link to="/app" class="marca" :aria-label="$t('DED AI Hub')"><Logo tema="escuro" :altura="26" /></router-link>
+      <router-link to="/app" class="marca" :aria-label="$t('Rowstream')"><Logo tema="escuro" :altura="26" /></router-link>
       <label class="workspace" v-if="store.orgs.length">
         <span>{{ $t('Organização') }}</span>
         <select :value="store.orgId" @change="mudarOrg">
@@ -76,6 +77,8 @@ async function sair() { await supabase.auth.signOut(); router.push('/app/entrar'
     <main class="conteudo">
       <div v-if="statusOrg" class="faixa" :class="statusOrg.cls">{{ store.org.nome }}: {{ statusOrg.txt }}.
         <a href="https://wa.me/5531983265605" target="_blank" rel="noopener">{{ $t('Falar com a DED AI') }}</a></div>
+      <div v-if="store.instancia.checkin_atrasado && ['super', 'admin'].includes(store.papel)" class="faixa aviso">
+        {{ $t('Esta instalação não fala com a DED AI há mais de 30 dias. O Rowstream continua funcionando; libere o acesso a rowstream.com.br ou peça a ativação manual.') }}</div>
       <div v-if="semOrg" class="vazio cartao">
         <h3>{{ $t('Nenhuma organização liberada') }}</h3>
         <p v-if="store.superAdmin">{{ $t('Crie a primeira em') }} <router-link to="/app/organizacoes">{{ $t('Organizações') }}</router-link>.</p>

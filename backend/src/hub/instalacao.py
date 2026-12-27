@@ -110,7 +110,7 @@ def configurar_edicao(url: str, lic: Licenca | None) -> None:
             )
         else:
             c.execute("""delete from "HubDedAI".config where chave = 'licenca'""")
-        # Instalação própria: sem as fontes públicas e o Lakehouse da DED AI (são da nuvem DED AI).
+        # Instalação própria: sem as fontes públicas e o Lakehouse da DED AI (são do Rowstream Cloud).
         c.execute("""delete from "HubDedAI".processos where tipo = 'publico'""")
         c.execute("""update "HubDedAI".conectores set ativo = false where id = 'dedai_lakehouse'""")
         c.execute("""update "HubDedAI".processos set orquestrador = 'worker' where orquestrador = 'airflow'""")

@@ -6,7 +6,7 @@ import CommunitySecao from '../components/CommunitySecao.vue'
 import Logo from '../components/Logo.vue'
 import ConectorIcone from '../components/ConectorIcone.vue'
 import DedAiMarca from '../components/DedAiMarca.vue'
-// Página de vendas do hub.dedai.com.br: hero com o produto, fatos, capacidades, conectores, implantação,
+// Página de vendas do rowstream.com.br: hero com o produto, fatos, capacidades, conectores, implantação,
 // demonstração, open source, preços, dúvidas e rodapé. Números e listas vêm do catálogo real.
 import { computed, onMounted, ref } from 'vue'
 import { t as $t } from '../i18n.js'
@@ -41,7 +41,7 @@ const DUVIDAS = [
   {
     tema: $t('Começando'),
     itens: [
-      { p: $t('O que exatamente o DED AI Hub faz?'), r: $t('Ele busca os dados nos sistemas da sua empresa (bancos de dados, planilhas, ERPs, CRMs, APIs e dados públicos), organiza, protege os dados pessoais e entrega tudo pronto para relatório, BI ou IA, no horário que você escolher. Você acompanha cada execução pelo painel e recebe alerta no celular se algo falhar.') },
+      { p: $t('O que exatamente o Rowstream faz?'), r: $t('Ele busca os dados nos sistemas da sua empresa (bancos de dados, planilhas, ERPs, CRMs, APIs e dados públicos), organiza, protege os dados pessoais e entrega tudo pronto para relatório, BI ou IA, no horário que você escolher. Você acompanha cada execução pelo painel e recebe alerta no celular se algo falhar.') },
       { p: $t('Preciso de equipe técnica?'), r: $t('Não. Você informa o acesso num link seguro e a DED AI configura, testa e acompanha. Se a sua empresa tiver time de dados, ele pode usar o painel com autonomia: criar conexões, escolher tabelas, agendar e ver os logs.') },
       { p: $t('Quanto tempo leva para a primeira integração funcionar?'), r: $t('Com um conector que já existe (bancos, arquivos, APIs comuns), costuma ser no mesmo dia em que recebemos o acesso. Sistema que ainda não está na lista leva alguns dias, porque criamos o conector, testamos com você e publicamos.') },
       { p: $t('O sistema que usamos não aparece na lista. E agora?'), r: $t('A gente cria o conector. Nossa IA lê a documentação do sistema e escreve a integração; a equipe revisa, testa com os seus dados e publica. Depois disso ele fica disponível como qualquer outro.') },
@@ -52,8 +52,8 @@ const DUVIDAS = [
     tema: $t('Segurança e LGPD'),
     itens: [
       { p: $t('Como vocês guardam senhas e chaves de acesso?'), r: $t('Num cofre cifrado. Depois de salvas, elas nunca voltam para a tela, nem para quem cadastrou: só o motor de sincronização abre o cofre, na hora de ler os dados. Recomendamos sempre um usuário somente leitura.') },
-      { p: $t('A integração pode alterar ou apagar algo no meu sistema?'), r: $t('Não. O Hub só lê. Com um usuário somente leitura no banco ou na API, nem por engano existe como gravar no seu sistema.') },
-      { p: $t('Como funciona a proteção de dados pessoais (LGPD)?'), r: $t('Em cada leitura o Hub detecta CPF, CNPJ, e-mail, telefone, nome e outros dados pessoais e aplica a política da conexão antes de gravar qualquer coisa: manter, mascarar (***.456.789-**), pseudonimizar (um código que permite cruzar tabelas sem revelar o dado) ou remover a coluna. O dado pessoal original não chega ao destino.') },
+      { p: $t('A integração pode alterar ou apagar algo no meu sistema?'), r: $t('Não. O Rowstream só lê. Com um usuário somente leitura no banco ou na API, nem por engano existe como gravar no seu sistema.') },
+      { p: $t('Como funciona a proteção de dados pessoais (LGPD)?'), r: $t('Em cada leitura o Rowstream detecta CPF, CNPJ, e-mail, telefone, nome e outros dados pessoais e aplica a política da conexão antes de gravar qualquer coisa: manter, mascarar (***.456.789-**), pseudonimizar (um código que permite cruzar tabelas sem revelar o dado) ou remover a coluna. O dado pessoal original não chega ao destino.') },
       { p: $t('Os dados de uma empresa podem aparecer para outra?'), r: $t('Não. Cada organização tem os seus dados, pastas e catálogo separados, e o controle de acesso é feito no próprio banco: mesmo um erro na tela não mostraria dados de outra empresa.') },
       { p: $t('Quem da minha empresa pode ver e mexer em quê?'), r: $t('Há papéis: admin (tudo, inclusive pessoas e créditos), tech lead (cria e opera as integrações e convida o time), desenvolvedor (cria e edita integrações), e QA (vê tudo, inclusive logs, e roda testes sem editar). Toda alteração fica registrada com quem fez e quando.') },
     ],
@@ -63,8 +63,8 @@ const DUVIDAS = [
     itens: [
       { p: $t('Para onde vão os dados?'), r: $t('Você escolhe: para o lakehouse da DED AI (organizado por data, pronto para consultas SQL e para qualquer BI), para um bucket na nuvem da sua empresa, para um banco relacional seu (PostgreSQL, Supabase, MySQL, MariaDB, SQL Server, Oracle ou SQLite) ou para um não relacional (MongoDB, DynamoDB, Elasticsearch ou OpenSearch). Também dá para usar os dois: fica no lakehouse e é entregue no seu banco.') },
       { p: $t('Com que frequência os dados são atualizados?'), r: $t('No horário que você definir, de uma vez por dia até a cada poucos minutos, conforme o plano. E quando precisar, é só clicar em "Rodar agora" no painel.') },
-      { p: $t('Vai pesar no meu banco de dados?'), r: $t('Não. Quando a tabela tem uma coluna de data de alteração ou um código crescente, o Hub lê só o que mudou desde a última vez (sincronização incremental). As leituras são em blocos e podem ser agendadas para fora do horário de pico.') },
-      { p: $t('E se uma tabela mudar de estrutura (coluna nova, tipo diferente)?'), r: $t('O Hub acompanha: colunas novas entram sozinhas e o contrato de cada tabela (colunas, tipos, dados pessoais) fica registrado em cada carga. Se algo incompatível aparecer, a execução avisa com a mensagem do problema em vez de gravar dado errado.') },
+      { p: $t('Vai pesar no meu banco de dados?'), r: $t('Não. Quando a tabela tem uma coluna de data de alteração ou um código crescente, o Rowstream lê só o que mudou desde a última vez (sincronização incremental). As leituras são em blocos e podem ser agendadas para fora do horário de pico.') },
+      { p: $t('E se uma tabela mudar de estrutura (coluna nova, tipo diferente)?'), r: $t('O Rowstream acompanha: colunas novas entram sozinhas e o contrato de cada tabela (colunas, tipos, dados pessoais) fica registrado em cada carga. Se algo incompatível aparecer, a execução avisa com a mensagem do problema em vez de gravar dado errado.') },
       { p: $t('Consigo ver o que aconteceu em cada execução?'), r: $t('Sim. Em Processos você vê cada execução etapa por etapa (leitura, organização e entrega), com horário, duração, linhas, o log completo e o erro quando houver. O histórico fica guardado.') },
     ],
   },
@@ -75,19 +75,19 @@ const DUVIDAS = [
       { p: $t('Pago por execução que falhou?'), r: $t('Não. Execução que falha ou é cancelada devolve os créditos automaticamente, e o estorno aparece no extrato.') },
       { p: $t('O que acontece se os créditos acabarem?'), r: $t('As integrações não são apagadas nem desconfiguradas: só deixam de rodar até a recarga, e o painel avisa antes de começar. É possível comprar créditos avulsos, que não expiram, ou mudar de plano.') },
       { p: $t('Os créditos do mês acumulam?'), r: $t('Os créditos do plano renovam todo dia 1º e não acumulam. Os créditos avulsos que você comprar não expiram.') },
-      { p: $t('Quanto custa cada plano?'), r: $t('Community é grátis, na sua máquina. Na nuvem DED AI: Essencial R$ 249 por mês (R$ 212 no anual) com 1.000 créditos e até 10 conexões; Premium R$ 990 por mês (R$ 842 no anual) com 5.000 créditos, até 50 conexões, Construtor com IA e o papel Tech lead; Enterprise a partir de R$ 3.900 por mês, sob contrato, com várias organizações, SLA em contrato e a opção de rodar na sua nuvem.') },
+      { p: $t('Quanto custa cada plano?'), r: $t('Community é grátis, na sua máquina. No Rowstream Cloud: Essencial R$ 249 por mês (R$ 212 no anual) com 1.000 créditos e até 10 conexões; Premium R$ 990 por mês (R$ 842 no anual) com 5.000 créditos, até 50 conexões, Construtor com IA e o papel Tech lead; Enterprise a partir de R$ 3.900 por mês, sob contrato, com várias organizações, SLA em contrato e a opção de rodar na sua nuvem.') },
       { p: $t('O Community é grátis mesmo? Qual é a pegadinha?'), r: $t('É grátis, sem limite de tempo e de linhas, com até 10 conexões e 5 usuários por instalação. Ele traz o núcleo completo: painel, todos os conectores, LGPD, agenda, logs e alertas, para uma organização. Para mais conexões, mais pessoas ou várias equipes, o caminho é um plano pago, numa instalação só (veja o termo de uso no GitHub). Você cuida do servidor, e a edição Community não tem suporte da DED AI: dúvidas e problemas ficam com você (documentação e GitHub). Ficam só nos planos pagos o Construtor com IA, várias organizações, o papel Tech lead, o Lakehouse DED AI e o suporte.') },
-      { p: $t('Qual é a licença do Community?'), r: $t('Elastic License 2.0 (ELv2), a mesma do Airbyte. Você pode usar, alterar e rodar na sua empresa à vontade. Só não pode vender o Hub como serviço gerenciado para terceiros nem remover ou contornar a chave de licença dos recursos pagos.') },
+      { p: $t('Qual é a licença do Community?'), r: $t('Elastic License 2.0 (ELv2), a mesma do Airbyte. Você pode usar, alterar e rodar na sua empresa à vontade. Só não pode vender o Rowstream como serviço gerenciado para terceiros nem remover ou contornar a chave de licença dos recursos pagos.') },
       { p: $t('Do que preciso para instalar na minha AWS?'), r: $t('Uma máquina Linux com Docker (2 vCPU e 2 GB de memória dão conta, como uma t3.small). Clone o repositório público, rode ./configurar.sh, que gera as senhas e chaves, e docker compose up -d. Banco, login, painel e worker sobem juntos; o painel abre na porta 8080.') },
-      { p: $t('Comecei no Community. Dá para mudar de plano depois?'), r: $t('Sim. Para continuar na sua máquina com recursos pagos, a DED AI envia uma chave de licença Premium ou Enterprise: basta colocar no .env e subir de novo. Para ir para a nuvem DED AI, a equipe migra as suas conexões.') },
+      { p: $t('Comecei no Community. Dá para mudar de plano depois?'), r: $t('Sim. Para continuar na sua máquina com recursos pagos, a DED AI envia uma chave de licença Premium ou Enterprise: basta colocar no .env e subir de novo. Para ir para o Rowstream Cloud, a equipe migra as suas conexões.') },
     ],
   },
   {
     tema: $t('Acompanhamento e suporte'),
     itens: [
-      { p: $t('Como fico sabendo se algo deu errado?'), r: $t('Pelo app DED AI Hub no celular: chega um alerta quando uma integração falha e outro quando ela volta a funcionar, com o motivo. No painel, cada falha mostra a etapa e a mensagem do erro.') },
+      { p: $t('Como fico sabendo se algo deu errado?'), r: $t('Pelo app Rowstream no celular: chega um alerta quando uma integração falha e outro quando ela volta a funcionar, com o motivo. No painel, cada falha mostra a etapa e a mensagem do erro.') },
       { p: $t('Quem resolve quando uma integração falha?'), r: $t('A DED AI acompanha todas as execuções. Quando o problema é do lado da fonte (senha trocada, servidor fora do ar), avisamos você com o que precisa ser feito; o que é do nosso lado, a gente corrige.') },
-      { p: $t('Posso rodar o Hub dentro da nuvem da minha empresa?'), r: $t('Sim. Para quem precisa que os dados nunca saiam da própria conta de nuvem, o motor de sincronização pode rodar lá, com o mesmo painel e o mesmo acompanhamento.') },
+      { p: $t('Posso rodar o Rowstream dentro da nuvem da minha empresa?'), r: $t('Sim. Para quem precisa que os dados nunca saiam da própria conta de nuvem, o motor de sincronização pode rodar lá, com o mesmo painel e o mesmo acompanhamento.') },
       { p: $t('Como falo com a DED AI?'), r: $t('Pelo WhatsApp, no botão desta página. Você fala direto com quem configura as suas integrações.') },
     ],
   },
@@ -129,12 +129,12 @@ const FATOS = [
   { n: '14', t: $t('conectores prontos'), d: $t('bancos, arquivos, APIs, sistemas e dados públicos') },
   { n: '10', t: $t('destinos'), d: $t('lakehouse, bancos relacionais e não relacionais') },
   { n: '100%', t: $t('das leituras com LGPD'), d: $t('dado pessoal tratado antes de gravar') },
-  { n: '3', t: $t('formas de implantar'), d: $t('nossa nuvem, a sua ou o Community') },
+  { n: '3', t: $t('formas de implantar'), d: $t('Rowstream Cloud, a sua nuvem ou o Community') },
 ]
 const CAPACIDADES = [
   { k: 'rep', t: $t('Replicação de dados'), d: $t('Leitura incremental, agenda de 5 minutos a uma vez por dia, frescor de cada tabela e histórico de cada execução.'),
     itens: [$t('Só o que mudou desde a última vez'), $t('Colunas novas entram sozinhas'), $t('Alerta no celular quando falha')] },
-  { k: 'lgpd', t: $t('LGPD de fábrica'), d: $t('Em toda leitura o Hub detecta CPF, CNPJ, e-mail, telefone e nome e aplica a regra da conexão antes de gravar.'),
+  { k: 'lgpd', t: $t('LGPD de fábrica'), d: $t('Em toda leitura o Rowstream detecta CPF, CNPJ, e-mail, telefone e nome e aplica a regra da conexão antes de gravar.'),
     itens: [$t('Pseudonimizar, mascarar ou remover'), $t('Credenciais num cofre cifrado'), $t('Auditoria de quem mudou o quê')] },
   { k: 'ia', t: $t('Construtor com IA'), d: $t('Sistema fora do catálogo? A IA lê a documentação da API e escreve o conector; a equipe testa e publica.'),
     itens: [$t('Conector novo em dias, não meses'), $t('Teste com credencial real'), $t('Fica disponível para a sua equipe')] },
@@ -148,11 +148,11 @@ const GRUPOS = [
   { t: $t('Destinos'), cat: 'destino', itens: [$t('Lakehouse DED AI'), $t('Lakehouse S3 (Parquet)'), 'PostgreSQL', 'MySQL / MariaDB', 'SQL Server', 'Oracle', 'SQLite', 'MongoDB', 'Amazon DynamoDB', 'Elasticsearch / OpenSearch'] },
 ]
 const IMPLANTACAO = [
-  { t: $t('Nuvem DED AI'), selo: $t('Mais rápido'), d: $t('Totalmente gerenciado: a DED AI cuida de servidor, atualização, monitoramento e suporte. Comece com 14 dias grátis.'),
+  { t: $t('Rowstream Cloud'), selo: $t('Mais rápido'), d: $t('Totalmente gerenciado: a DED AI cuida de servidor, atualização, monitoramento e suporte. Comece com 14 dias grátis.'),
     itens: [$t('Lakehouse DED AI incluído'), $t('Suporte com prazo'), $t('Sem servidor para cuidar')], cta: $t('Começar teste grátis'), para: '/app/criar-conta' },
-  { t: $t('Na sua nuvem'), selo: $t('Premium e Enterprise'), d: $t('O Hub inteiro roda na conta AWS da sua empresa, com chave de licença. Dados e credenciais nunca saem do seu ambiente.'),
-    itens: [$t('Banco PostgreSQL seu ou o que vem junto'), $t('Mesmo painel e mesmos conectores'), $t('Suporte da DED AI e SLA em contrato')], cta: $t('Falar com vendas'), msg: $t('Olá! Quero rodar o Hub na nuvem da minha empresa.') },
-  { t: 'Community', selo: $t('Código aberto'), d: $t('O núcleo do Hub, grátis, no seu servidor, com um docker compose. Ideal para uma equipe começar e avaliar.'),
+  { t: $t('Na sua nuvem'), selo: $t('Premium e Enterprise'), d: $t('O Rowstream inteiro roda na conta AWS da sua empresa, com chave de licença. Dados e credenciais nunca saem do seu ambiente.'),
+    itens: [$t('Banco PostgreSQL seu ou o que vem junto'), $t('Mesmo painel e mesmos conectores'), $t('Suporte da DED AI e SLA em contrato')], cta: $t('Falar com vendas'), msg: $t('Olá! Quero rodar o Rowstream na nuvem da minha empresa.') },
+  { t: 'Community', selo: $t('Código aberto'), d: $t('O núcleo do Rowstream, grátis, no seu servidor, com um docker compose. Ideal para uma equipe começar e avaliar.'),
     itens: [$t('Até 10 conexões e 5 usuários'), $t('Licença Elastic 2.0'), $t('Sem suporte da DED AI')], cta: $t('Ver no GitHub'), href: REPO },
 ]
 </script>
@@ -166,7 +166,7 @@ const IMPLANTACAO = [
 
     <header class="topo">
       <div class="conteiner linha">
-        <a href="/" class="marca" :aria-label="$t('DED AI Hub, página inicial')"><Logo tema="escuro" :altura="30" /></a>
+        <a href="/" class="marca" :aria-label="$t('Rowstream, página inicial')"><Logo tema="escuro" :altura="30" /></a>
         <nav :class="{ aberto: menuAberto }" @click="menuAberto = false">
           <a href="#produto">{{ $t('Produto') }}</a>
           <a href="#conectores">{{ $t('Conectores') }}</a>
@@ -177,7 +177,7 @@ const IMPLANTACAO = [
           <span class="nav-acoes">
             <SeletorIdioma escuro />
             <router-link to="/app/entrar" class="entrar">{{ $t('Entrar') }}</router-link>
-            <a :href="linkZap($t('Olá! Quero falar com vendas sobre o Hub.'))" target="_blank" rel="noopener" class="btn btn-contorno" @click="contato('topo-vendas')">{{ $t('Falar com vendas') }}</a>
+            <a :href="linkZap($t('Olá! Quero falar com vendas sobre o Rowstream.'))" target="_blank" rel="noopener" class="btn btn-contorno" @click="contato('topo-vendas')">{{ $t('Falar com vendas') }}</a>
             <router-link to="/app/criar-conta" class="btn btn-primario" @click="contato('topo-teste')">{{ $t('Começar grátis') }}</router-link>
           </span>
         </nav>
@@ -194,7 +194,7 @@ const IMPLANTACAO = [
         <p class="lead">{{ $t('Você passa o link, o usuário e a senha. A DED AI conecta bancos, planilhas, ERPs, APIs e dados públicos e entrega tudo organizado para relatório, BI e IA, com LGPD cuidada desde o primeiro dia.') }}</p>
         <div class="ctas">
           <router-link to="/app/criar-conta" class="btn btn-primario grande" @click="contato('hero')">{{ $t('Começar teste grátis') }}</router-link>
-          <a :href="linkZap($t('Olá! Quero falar com vendas sobre o Hub.'))" target="_blank" rel="noopener" class="btn btn-claro grande" @click="contato('hero-vendas')">{{ $t('Falar com vendas') }}</a>
+          <a :href="linkZap($t('Olá! Quero falar com vendas sobre o Rowstream.'))" target="_blank" rel="noopener" class="btn btn-claro grande" @click="contato('hero-vendas')">{{ $t('Falar com vendas') }}</a>
           <a :href="REPO" target="_blank" rel="noopener" class="github" @click="contato('hero-github')">
             <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
             {{ $t('Código aberto no GitHub') }}
@@ -202,8 +202,8 @@ const IMPLANTACAO = [
         </div>
 
         <!-- Produto: janela do painel -->
-        <div class="janela" role="img" :aria-label="$t('Painel do Hub com conexões sincronizando')">
-          <div class="janela-barra"><i /><i /><i /><span>hub.dedai.com.br/app/painel</span></div>
+        <div class="janela" role="img" :aria-label="$t('Painel do Rowstream com conexões sincronizando')">
+          <div class="janela-barra"><i /><i /><i /><span>rowstream.com.br/app/painel</span></div>
           <div class="janela-corpo">
             <aside class="janela-menu">
               <Logo tema="escuro" :altura="20" />
@@ -242,12 +242,12 @@ const IMPLANTACAO = [
       <div class="conteiner">
         <span class="sobretitulo">{{ $t('Produto') }}</span>
         <h2>{{ $t('Tudo o que uma integração de dados precisa, sem montar nada') }}</h2>
-        <p class="sub">{{ $t('Conectar, proteger, acompanhar e entregar: o Hub faz as quatro coisas, para a equipe de dados ou para quem nunca escreveu uma linha de código.') }}</p>
+        <p class="sub">{{ $t('Conectar, proteger, acompanhar e entregar: o Rowstream faz as quatro coisas, para a equipe de dados ou para quem nunca escreveu uma linha de código.') }}</p>
         <div class="caps">
           <article v-for="c in CAPACIDADES" :key="c.k" class="cap" :class="'cap-' + c.k">
             <div class="cap-ilustra" aria-hidden="true">
               <template v-if="c.k === 'rep'">
-                <div class="fluxo"><span>ERP</span><i /><span>Hub</span><i /><span>BI</span></div>
+                <div class="fluxo"><span>ERP</span><i /><span>Rowstream</span><i /><span>BI</span></div>
                 <div class="barras"><b style="height:40%" /><b style="height:65%" /><b style="height:52%" /><b style="height:80%" /><b style="height:72%" /><b style="height:95%" /></div>
               </template>
               <template v-else-if="c.k === 'lgpd'">
@@ -282,7 +282,7 @@ const IMPLANTACAO = [
     <section id="conectores" class="bloco">
       <div class="conteiner">
         <span class="sobretitulo">{{ $t('Conectores') }}</span>
-        <h2>{{ $t('O Hub se encaixa no que a sua empresa já usa') }}</h2>
+        <h2>{{ $t('O Rowstream se encaixa no que a sua empresa já usa') }}</h2>
         <p class="sub">{{ $t('Fontes prontas, qualquer API REST e 10 destinos. Não achou o seu sistema? O Construtor com IA cria o conector em dias.') }}</p>
         <div class="grupos">
           <div v-for="g in GRUPOS" :key="g.t" class="grupo" :class="{ largo: g.cat === 'destino' }">
@@ -292,7 +292,7 @@ const IMPLANTACAO = [
             </div>
           </div>
         </div>
-        <p class="nao-achou">{{ $t('Usa outro sistema?') }} <a :href="linkZap($t('Olá! Quero integrar um sistema que não está na lista do Hub.'))" target="_blank" rel="noopener" @click="contato('conectores')">{{ $t('A gente cria o conector →') }}</a></p>
+        <p class="nao-achou">{{ $t('Usa outro sistema?') }} <a :href="linkZap($t('Olá! Quero integrar um sistema que não está na lista do Rowstream.'))" target="_blank" rel="noopener" @click="contato('conectores')">{{ $t('A gente cria o conector →') }}</a></p>
       </div>
     </section>
 
@@ -301,7 +301,7 @@ const IMPLANTACAO = [
       <div class="conteiner">
         <span class="sobretitulo claro">{{ $t('Implantação') }}</span>
         <h2>{{ $t('Na nossa nuvem ou na sua. Você escolhe onde os dados ficam.') }}</h2>
-        <p class="sub claro">{{ $t('O mesmo Hub em três formatos. Dá para começar num e mudar para outro sem refazer as integrações.') }}</p>
+        <p class="sub claro">{{ $t('O mesmo Rowstream em três formatos. Dá para começar num e mudar para outro sem refazer as integrações.') }}</p>
         <div class="impl">
           <article v-for="i in IMPLANTACAO" :key="i.t" class="impl-card">
             <span class="impl-selo">{{ i.selo }}</span>
@@ -315,13 +315,13 @@ const IMPLANTACAO = [
         <div class="fronteira">
           <div class="fronteira-texto">
             <h3>{{ $t('Seus dados, sua fronteira') }}</h3>
-            <p>{{ $t('Na instalação própria, tudo roda na conta da sua empresa: a leitura das fontes, a proteção LGPD, o banco do Hub e a entrega. A DED AI não vê dados nem credenciais.') }}</p>
+            <p>{{ $t('Na instalação própria, tudo roda na conta da sua empresa: a leitura das fontes, a proteção LGPD, o banco do Rowstream e a entrega. A DED AI não vê dados nem credenciais.') }}</p>
           </div>
           <div class="fronteira-diagrama" aria-hidden="true">
             <div class="caixa-empresa">
               <small>{{ $t('Conta da sua empresa') }}</small>
-              <div class="trilha"><span>{{ $t('Fontes') }}</span><i /><span class="hub-no"><Logo tema="escuro" :altura="18" :nome="false" /> Hub</span><i /><span>{{ $t('Destino') }}</span></div>
-              <div class="trilha-baixo"><span>🔒 {{ $t('Cofre de credenciais') }}</span><span>{{ $t('Banco do Hub') }}</span></div>
+              <div class="trilha"><span>{{ $t('Fontes') }}</span><i /><span class="hub-no"><Logo tema="escuro" :altura="18" :nome="false" /> Rowstream</span><i /><span>{{ $t('Destino') }}</span></div>
+              <div class="trilha-baixo"><span>🔒 {{ $t('Cofre de credenciais') }}</span><span>{{ $t('Banco do Rowstream') }}</span></div>
             </div>
             <div class="caixa-ded"><small>DED AI</small><span>{{ $t('Licença e suporte') }}</span><em>{{ $t('sem acesso aos dados') }}</em></div>
           </div>
@@ -365,7 +365,7 @@ const IMPLANTACAO = [
       <div class="conteiner estreito">
         <span class="sobretitulo">{{ $t('Dúvidas') }}</span>
         <h2>{{ $t('Dúvidas comuns') }}</h2>
-        <p class="sub-duvidas">{{ $t('Tudo o que costumam perguntar antes de começar. Não achou?') }} <a :href="linkZap($t('Olá! Tenho uma dúvida sobre o DED AI Hub.'))" target="_blank" rel="noopener" @click="contato('duvidas')">{{ $t('Pergunte direto para a equipe') }}</a>.</p>
+        <p class="sub-duvidas">{{ $t('Tudo o que costumam perguntar antes de começar. Não achou?') }} <a :href="linkZap($t('Olá! Tenho uma dúvida sobre o Rowstream.'))" target="_blank" rel="noopener" @click="contato('duvidas')">{{ $t('Pergunte direto para a equipe') }}</a>.</p>
         <input v-model="buscaDuvida" class="busca-duvida" type="search" :placeholder="$t('Buscar: LGPD, créditos, incremental, Postgres…')" :aria-label="$t('Buscar nas dúvidas')" />
         <div v-if="!buscaDuvida.trim()" class="temas" role="tablist">
           <button v-for="g in DUVIDAS" :key="g.tema" role="tab" :aria-selected="temaAtivo === g.tema"
@@ -384,7 +384,7 @@ const IMPLANTACAO = [
         </div>
         <div class="cta-botoes">
           <router-link to="/app/criar-conta" class="btn grande branco" @click="contato('rodape')">{{ $t('Começar teste grátis') }}</router-link>
-          <a :href="linkZap($t('Olá! Quero falar com vendas sobre o Hub.'))" target="_blank" rel="noopener" class="btn grande btn-contorno-claro" @click="contato('rodape-vendas')">{{ $t('Falar com vendas') }}</a>
+          <a :href="linkZap($t('Olá! Quero falar com vendas sobre o Rowstream.'))" target="_blank" rel="noopener" class="btn grande btn-contorno-claro" @click="contato('rodape-vendas')">{{ $t('Falar com vendas') }}</a>
         </div>
       </div>
     </section>
@@ -404,7 +404,7 @@ const IMPLANTACAO = [
           <a href="https://www.elastic.co/licensing/elastic-license" target="_blank" rel="noopener">{{ $t('Licença Elastic 2.0') }}</a></div>
         <div><h4>{{ $t('Empresa') }}</h4>
           <a href="https://dedai.com.br" target="_blank" rel="noopener">DED AI Systems</a>
-          <a :href="linkZap($t('Olá! Tenho uma dúvida sobre o DED AI Hub.'))" target="_blank" rel="noopener">{{ $t('Contato') }}</a>
+          <a :href="linkZap($t('Olá! Tenho uma dúvida sobre o Rowstream.'))" target="_blank" rel="noopener">{{ $t('Contato') }}</a>
           <router-link to="/app/entrar">{{ $t('Área do cliente') }}</router-link></div>
         <div><h4>{{ $t('Legal') }}</h4>
           <router-link to="/termos">{{ $t('Termos de uso') }}</router-link>
@@ -412,7 +412,7 @@ const IMPLANTACAO = [
           <router-link to="/dpa">{{ $t('Acordo de tratamento de dados') }}</router-link></div>
       </div>
       <div class="conteiner rodape-base">
-        <a href="https://dedai.com.br" target="_blank" rel="noopener" class="empresa"><DedAiMarca tema="escuro" :altura="16" /><span>{{ $t('Hub é um produto da DED AI Systems') }}</span></a>
+        <a href="https://dedai.com.br" target="_blank" rel="noopener" class="empresa"><DedAiMarca tema="escuro" :altura="16" /><span>{{ $t('Rowstream é um produto da DED AI Systems') }}</span></a>
         <span>{{ $t('© {p0} DED AI Systems. Todos os direitos reservados.', { p0: (new Date().getFullYear()) }) }}</span>
       </div>
     </footer>
@@ -432,8 +432,8 @@ const IMPLANTACAO = [
 .topo { position: sticky; top: 0; z-index: 10; background: rgba(12, 11, 29, .97); backdrop-filter: blur(12px); border-bottom: 1px solid var(--borda-noite); }
 .topo .linha { height: 66px; gap: 28px; }
 .marca { display: flex; align-items: center; }
-.topo nav { display: flex; flex: 1; gap: 24px; align-items: center; }
-.topo nav > a { color: #c9c8e6; font-weight: 500; font-size: 14.5px; }
+.topo nav { display: flex; flex: 1; gap: 22px; align-items: center; }
+.topo nav > a { color: #c9c8e6; font-weight: 500; font-size: 14.5px; white-space: nowrap; }
 .topo nav > a:hover { color: #fff; }
 .nav-acoes { margin-left: auto; display: flex; align-items: center; gap: 14px; }
 .entrar { color: #fff; font-weight: 500; font-size: 14.5px; }
@@ -596,6 +596,7 @@ const IMPLANTACAO = [
 .rodape-base { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--borda-noite); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: #8d8bb8; }
 .rodape-base .empresa { display: inline-flex; align-items: center; gap: 10px; font-size: 13.5px; }
 
+@media (max-width: 1360px) { .topo nav { gap: 16px; } .topo nav > a { font-size: 14px; } .topo .btn-contorno { display: none; } }
 @media (max-width: 1040px) {
   .topo nav > a { display: none; }
   .caps, .impl { grid-template-columns: 1fr; }

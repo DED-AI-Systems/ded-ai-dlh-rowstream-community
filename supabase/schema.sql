@@ -1,5 +1,5 @@
 -- =====================================================================================
--- DED AI Hub (hub.dedai.com.br) · © DED AI Systems
+-- Rowstream (rowstream.com.br) · © DED AI Systems
 -- Banco no Supabase, schema "HubDedAI" (com aspas: o nome tem maiúsculas).
 --
 -- Pode rodar de novo sempre que o arquivo mudar: não apaga dados.
@@ -433,7 +433,7 @@ begin
       where o.id = new.organizacao_id;
     select count(*) into total from "HubDedAI".conexoes where organizacao_id = new.organizacao_id;
     if limite is not null and total >= limite and not "HubDedAI".eh_super_admin() then
-      raise exception 'O plano permite % conexões. Para mais, veja os planos em hub.dedai.com.br/#precos.', limite
+      raise exception 'O plano permite % conexões. Para mais, veja os planos em rowstream.com.br/#precos.', limite
         using errcode = '23514';
     end if;
   end if;
@@ -486,7 +486,7 @@ begin
     else valores := valores || jsonb_build_object(k, v); end if;
   end loop;
   if atual is null then
-    segredo := vault.create_secret(valores::text, nome || '-' || gen_random_uuid()::text, 'DED AI Hub');
+    segredo := vault.create_secret(valores::text, nome || '-' || gen_random_uuid()::text, 'Rowstream');
   else
     perform vault.update_secret(atual, valores::text);
     segredo := atual;
@@ -702,7 +702,7 @@ grant execute on function "HubDedAI".ver_pedido_credenciais(text) to anon;
 grant execute on function "HubDedAI".enviar_credenciais(text, jsonb) to anon;
 
 -- ------------------------------------------------------------------ super admin inicial
--- Só no Supabase da nuvem DED AI (papel supabase_admin). Na instalação própria o primeiro admin
+-- Só no Supabase do Rowstream Cloud (papel supabase_admin). Na instalação própria o primeiro admin
 -- é o HUB_ADMIN_EMAIL do .env (hub instalar): ninguém de fora vira super admin.
 do $$
 declare uid uuid;

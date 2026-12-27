@@ -49,7 +49,7 @@ async function esqueci() {
 <template>
   <main class="tela">
     <form class="cartao caixa" @submit.prevent="entrar">
-      <router-link to="/" class="marca" :aria-label="$t('DED AI Hub, página inicial')"><Logo :altura="30" /></router-link>
+      <router-link to="/" class="marca" :aria-label="$t('Rowstream, página inicial')"><Logo :altura="30" /></router-link>
       <h1>{{ $t('Entrar') }}</h1>
       <SeletorIdioma class="idioma-entrar" />
       <p v-if="erro" class="alerta">{{ erro }}</p>

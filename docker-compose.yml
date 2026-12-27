@@ -1,4 +1,4 @@
-# DED AI Hub · instalação própria (Community grátis, ou Premium/Enterprise com chave de licença).
+# Rowstream · instalação própria (Community grátis, ou Premium/Enterprise com chave de licença).
 #   ./configurar.sh          gera o .env com senhas e chaves
 #   docker compose up -d     sobe tudo; o painel abre em HUB_URL (porta 8080)
 #   docker compose pull && docker compose up -d     atualiza (as migrações rodam sozinhas)
@@ -7,7 +7,7 @@
 name: ded-ai-hub
 
 x-imagem-worker: &imagem-worker
-  image: ${HUB_IMAGENS:-dedaisystems}/ded-ai-hub-worker:${HUB_VERSAO:-latest}
+  image: ${HUB_IMAGENS:-dedaisystems}/rowstream-worker:${HUB_VERSAO:-latest}
   build: { context: ., target: worker }
 
 x-ambiente-worker: &ambiente-worker
@@ -17,6 +17,7 @@ x-ambiente-worker: &ambiente-worker
   HUB_SITE_URL: ${HUB_URL}
   HUB_PII_SALT: ${HUB_PII_SALT}
   HUB_LICENSE_KEY: ${HUB_LICENSE_KEY:-}
+  HUB_CHECKIN: ${HUB_CHECKIN:-}
   HUB_CONVITE_POR_LINK: ${HUB_CONVITE_POR_LINK:-true}
   HUB_DOWNLOADS_DIR: /dados/_downloads   # arquivos que o painel gera para download (somem em 1 dia)
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
@@ -71,7 +72,7 @@ services:
       GOTRUE_SMTP_USER: ${SMTP_USER:-}
       GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
       GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_FROM:-}
-      GOTRUE_SMTP_SENDER_NAME: DED AI Hub
+      GOTRUE_SMTP_SENDER_NAME: Rowstream
 
   rest:
     image: postgrest/postgrest:v13.0.4
@@ -110,7 +111,7 @@ services:
       - dados:/dados          # destino "Lakehouse" com pasta local: use /dados/...
 
   web:
-    image: ${HUB_IMAGENS:-dedaisystems}/ded-ai-hub-web:${HUB_VERSAO:-latest}
+    image: ${HUB_IMAGENS:-dedaisystems}/rowstream-web:${HUB_VERSAO:-latest}
     build: { context: ., target: web }
     restart: unless-stopped
     environment:

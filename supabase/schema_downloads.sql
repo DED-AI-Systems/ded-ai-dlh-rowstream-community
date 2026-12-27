@@ -1,5 +1,5 @@
 -- =====================================================================================
--- DED AI Hub · schema_downloads.sql
+-- Rowstream · schema_downloads.sql
 -- Baixar os dados de uma execução pelo painel (CSV, Excel ou Parquet, link de 1 hora).
 -- Quem pode: qualquer papel da organização que pode rodar execuções (inclusive QA).
 -- O worker gera o arquivo (tarefa "baixar_dados") e devolve o link no resultado da tarefa.
@@ -27,7 +27,7 @@ begin
     if not "HubDedAI".eh_super_admin() then raise exception 'Só a equipe DED AI usa o construtor.'; end if;
     if "HubDedAI".edicao() <> 'cloud'
        and not coalesce(("HubDedAI".licenca()->'recursos'->>'construtor_ia')::boolean, false) then
-      raise exception 'O Construtor com IA faz parte dos planos Premium e Enterprise (hub.dedai.com.br/#precos).';
+      raise exception 'O Construtor com IA faz parte dos planos Premium e Enterprise (rowstream.com.br/#precos).';
     end if;
   elsif p_tipo = 'baixar_dados' then
     if org is null or not "HubDedAI".pode_executar(org) then raise exception 'Sem permissão.'; end if;

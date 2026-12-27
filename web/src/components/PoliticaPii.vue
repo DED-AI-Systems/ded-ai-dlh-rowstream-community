@@ -6,7 +6,7 @@ const emit = defineEmits(['update:politica', 'update:excecoes'])
 </script>
 <template>
   <div>
-    <p class="muted pequeno intro">{{ $t('O Hub detecta CPF, CNPJ, e-mail, telefone, nome, endereço e data de nascimento em cada sincronização e aplica a regra abaixo antes de gravar no destino (LGPD).') }}</p>
+    <p class="muted pequeno intro">{{ $t('O Rowstream detecta CPF, CNPJ, e-mail, telefone, nome, endereço e data de nascimento em cada sincronização e aplica a regra abaixo antes de gravar no destino (LGPD).') }}</p>
     <label v-for="(txt, k) in POLITICAS" :key="k" class="opcao" :class="{ sel: politica === k }">
       <input type="radio" :value="k" :checked="politica === k" :disabled="somenteLeitura" @change="emit('update:politica', k)" />
       <span>{{ txt }}</span>

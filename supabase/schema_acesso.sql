@@ -1,10 +1,10 @@
 -- =====================================================================================
--- DED AI Hub · atualização schema_acesso.sql
--- UMA CONTA, UM SISTEMA: o Hub e o Obras dividem o mesmo projeto Supabase (o mesmo Auth),
+-- Rowstream · atualização schema_acesso.sql
+-- UMA CONTA, UM SISTEMA: o Rowstream e o Obras dividem o mesmo projeto Supabase (o mesmo Auth),
 -- mas uma pessoa só pode ser de um dos dois. A equipe DED AI (super admin de qualquer um
 -- dos dois) é a exceção.
 --
---   · Virar membro de uma organização do Hub é recusado se a conta já é do Obras
+--   · Virar membro de uma organização do Rowstream é recusado se a conta já é do Obras
 --     (gatilho em membros: vale para o convite, o worker e qualquer outro caminho).
 --   · convidar() recusa, logo de cara, um e-mail que já tem conta em outro sistema.
 --   · tem_acesso_hub(): o painel e o app chamam depois do login; false = encerra a sessão.
@@ -28,7 +28,7 @@ begin
   return false;
 end $$;
 
--- Equipe DED AI: super admin do Hub ou do Obras
+-- Equipe DED AI: super admin do Rowstream ou do Obras
 create or replace function "HubDedAI"._equipe_ded_ai(uid uuid) returns boolean
 language plpgsql stable security definer set search_path = "HubDedAI", public as $$
 declare achou boolean := false;
@@ -40,7 +40,7 @@ begin
   return achou;
 end $$;
 
--- Para o painel e o app: esta conta pode usar o Hub?
+-- Para o painel e o app: esta conta pode usar o Rowstream?
 create or replace function "HubDedAI".tem_acesso_hub() returns boolean
 language sql stable security definer set search_path = "HubDedAI", public as $$
   select auth.uid() is not null and (
@@ -49,12 +49,12 @@ language sql stable security definer set search_path = "HubDedAI", public as $$
         and not "HubDedAI"._conta_do_obras(auth.uid())));
 $$;
 
--- Gatilho: ninguém vira membro do Hub sendo do Obras (fora a equipe DED AI)
+-- Gatilho: ninguém vira membro do Rowstream sendo do Obras (fora a equipe DED AI)
 create or replace function "HubDedAI".uma_conta_um_sistema() returns trigger
 language plpgsql security definer set search_path = "HubDedAI", public as $$
 begin
   if "HubDedAI"._conta_do_obras(new.user_id) and not "HubDedAI"._equipe_ded_ai(new.user_id) then
-    raise exception 'Este e-mail já tem conta no Obras. Para o Hub, use outro e-mail.' using errcode = '23514';
+    raise exception 'Este e-mail já tem conta no Obras. Para o Rowstream, use outro e-mail.' using errcode = '23514';
   end if;
   return new;
 end $$;
@@ -71,7 +71,7 @@ begin
   if not "HubDedAI".pode_gerir_papel(p_organizacao, p_papel) then raise exception 'Sem permissão.'; end if;
   select id into uid from auth.users where lower(email) = lower(trim(p_email));
   if uid is not null and "HubDedAI"._conta_do_obras(uid) and not "HubDedAI"._equipe_ded_ai(uid) then
-    raise exception 'Este e-mail já tem conta no Obras. Para o Hub, use outro e-mail.';
+    raise exception 'Este e-mail já tem conta no Obras. Para o Rowstream, use outro e-mail.';
   end if;
   return "HubDedAI".pedir_tarefa_interna(p_organizacao, 'convidar_usuario',
     jsonb_build_object('email', lower(trim(p_email)), 'papel', p_papel, 'nome', p_nome));

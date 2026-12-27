@@ -7,7 +7,7 @@ import logging
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="hub", description="DED AI Hub: worker")
+    parser = argparse.ArgumentParser(prog="hub", description="Rowstream: worker")
     sub = parser.add_subparsers(dest="cmd", required=True)
     w = sub.add_parser("worker", help="agenda e executa sincronizações e tarefas do painel")
     w.add_argument("--uma-vez", dest="once", action="store_true", help="esvazia as filas e sai")
@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     le.add_argument("--plano", required=True, choices=["community", "essencial", "profissional", "empresa"])
     le.add_argument("--organizacoes", type=int, default=1)
     le.add_argument("--expira", default=None, help="AAAA-MM-DD (vazio: não vence)")
+    lsub.add_parser("relatorio", help="imprime o check-in para ativação manual (instalação sem internet)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -41,6 +42,16 @@ def main(argv: list[str] | None = None) -> int:
 
         from hub import licenca
 
+        if args.acao == "relatorio":
+            from hub.db import session_scope
+            from hub.engine.checkin import montar
+
+            with session_scope() as s:
+                print(json.dumps(montar(s, "ativacao"), ensure_ascii=False, indent=2))
+            import sys
+
+            print("Envie o texto acima para a DED AI.", file=sys.stderr)
+            return 0
         if args.acao == "emitir":
             with open(args.privada, "rb") as f:
                 print(licenca.emitir(f.read(), args.cliente, args.plano, args.organizacoes, args.expira))

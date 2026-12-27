@@ -123,7 +123,7 @@ class FileSource(SourceConnector):
             auth=auth,
             follow_redirects=True,
             timeout=httpx.Timeout(120, connect=20),
-            headers={"User-Agent": "DED-AI-Hub/0.1 (+https://hub.dedai.com.br)"},
+            headers={"User-Agent": "Rowstream/0.1 (+https://rowstream.com.br)"},
         )
 
     def _s3(self):

@@ -1,11 +1,11 @@
 -- =====================================================================================
--- DED AI Hub · instalacao_propria.sql
+-- Rowstream · instalacao_propria.sql
 -- SÓ NA INSTALAÇÃO PRÓPRIA (docker compose). Na nuvem o Supabase já traz tudo isto.
 -- O "hub instalar" roda antes do ORDEM.txt, a cada subida. Pode rodar de novo.
 --
 --   auth    o GoTrue cria as tabelas e funções (auth.uid(), auth.jwt()); aqui só as permissões.
 --   vault   cofre das credenciais: cada segredo é cifrado (pgp_sym, AES) com uma chave que só o
---           dono do banco lê. Mesmas funções e visão do Supabase Vault, que o Hub já usa.
+--           dono do banco lê. Mesmas funções e visão do Supabase Vault, que o Rowstream já usa.
 -- =====================================================================================
 
 grant usage on schema auth to anon, authenticated, service_role;

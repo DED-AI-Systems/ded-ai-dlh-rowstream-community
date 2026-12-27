@@ -1,7 +1,7 @@
 """Construtor de conectores com IA.
 
 O admin descreve a API (cola a documentação, um exemplo de chamada ou o link da docs) e a
-IA escreve o YAML do conector declarativo. O Hub valida o YAML, testa com as credenciais
+IA escreve o YAML do conector declarativo. O Rowstream valida o YAML, testa com as credenciais
 de teste (se informadas) e devolve a amostra dos dados. A equipe revisa e salva: o
 conector aparece no catálogo e no formulário dos clientes.
 """
@@ -18,7 +18,7 @@ from hub.connectors.base import ConnectorError
 from hub.connectors.sources.rest import DeclarativeRestSource, parse_definition
 from hub.connectors.sources.rest import __doc__ as REST_DOC
 
-SYSTEM = """Você escreve conectores de API REST para o DED AI Hub, em YAML, no formato abaixo.
+SYSTEM = """Você escreve conectores de API REST para o Rowstream, em YAML, no formato abaixo.
 Responda só com o YAML, sem explicações, dentro de um bloco ```yaml.
 
 Regras:

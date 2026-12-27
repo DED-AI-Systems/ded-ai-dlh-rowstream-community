@@ -1,5 +1,5 @@
 -- =====================================================================================
--- DED AI Hub · schema_creditos.sql
+-- Rowstream · schema_creditos.sql
 -- Créditos de execução por organização.
 --
 --   planos.creditos_mensais   o plano dá N créditos por mês (renovados no dia 1, horário de Brasília;

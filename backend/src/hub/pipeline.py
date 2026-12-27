@@ -1,6 +1,6 @@
-"""Peças do Hub usadas pelos jobs do pipeline (ded-ai-dlh-ingest e ded-ai-dlh-refine).
+"""Peças do Rowstream usadas pelos jobs do pipeline (ded-ai-dlh-ingest e ded-ai-dlh-refine).
 
-Cada conexão do Hub vira uma DAG no Airflow (ded-ai-dlh-airflow, dags/hub_processos.py):
+Cada conexão do Rowstream vira uma DAG no Airflow (ded-ai-dlh-airflow, dags/hub_processos.py):
 
     abrir → ingest (AWS Batch: dlh-ingest hub) → refine (dlh-refine hub, com a entrega) → fechar
 
@@ -65,9 +65,9 @@ def selected_streams(conn: Conexao) -> list[dict]:
 def carregar(session: Session, execucao_id: str) -> Execucao:
     e = session.get(Execucao, uuid.UUID(str(execucao_id)))
     if e is None:
-        raise LookupError(f"Execução {execucao_id} não existe no Hub.")
+        raise LookupError(f"Execução {execucao_id} não existe no Rowstream.")
     if e.conexao is None:
-        raise LookupError(f"Execução {execucao_id} não é de uma conexão do Hub.")
+        raise LookupError(f"Execução {execucao_id} não é de uma conexão do Rowstream.")
     return e
 
 

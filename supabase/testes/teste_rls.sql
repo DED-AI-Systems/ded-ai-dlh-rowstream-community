@@ -210,7 +210,7 @@ do $$ begin
 end $$;
 select 'ALERTAS: todos os testes passaram' as resultado;
 
--- 9. UMA CONTA, UM SISTEMA: conta do Obras não entra no Hub (simula as tabelas do Obras).
+-- 9. UMA CONTA, UM SISTEMA: conta do Obras não entra no Rowstream (simula as tabelas do Obras).
 create table if not exists public.membros (user_id uuid);
 create table if not exists public.super_admins (user_id uuid);
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000d1', 'mestre@construtora.com');
@@ -224,7 +224,7 @@ do $$ begin
   exception when raise_exception then
     if sqlerrm not like 'Este e-mail já tem conta no Obras%' then raise; end if;
   end;
-  if not "HubDedAI".tem_acesso_hub() then raise exception 'admin do Hub deveria ter acesso'; end if;
+  if not "HubDedAI".tem_acesso_hub() then raise exception 'admin do Rowstream deveria ter acesso'; end if;
 end $$;
 reset role;
 do $$ begin
@@ -240,7 +240,7 @@ do $$ begin
 end $$;
 select pg_temp.como('00000000-0000-0000-0000-0000000000d1');
 do $$ begin
-  if "HubDedAI".tem_acesso_hub() then raise exception 'conta do Obras não pode ter acesso ao Hub'; end if;
+  if "HubDedAI".tem_acesso_hub() then raise exception 'conta do Obras não pode ter acesso ao Rowstream'; end if;
 end $$;
 reset role;
 select pg_temp.como('00000000-0000-0000-0000-000000000001');
@@ -608,7 +608,7 @@ reset role;
 rollback;
 select 'FRESCOR: todos os testes passaram' as resultado;
 
--- 16. CADASTRO: conta criada pelo Hub ganha organização de teste e aceite dos termos.
+-- 16. CADASTRO: conta criada pelo Rowstream ganha organização de teste e aceite dos termos.
 reset role;
 select set_config('request.jwt.claims', '', false);
 begin;
@@ -626,7 +626,7 @@ select (select count(*) = 1 from "HubDedAI".organizacoes o join "HubDedAI".membr
 \else
   select 1/0 as cadastro_errado;
 \endif
--- quem se cadastrou tem acesso ao Hub e vê só a própria organização
+-- quem se cadastrou tem acesso ao Rowstream e vê só a própria organização
 select pg_temp.como('00000000-0000-0000-0000-000000000201');
 select "HubDedAI".tem_acesso_hub() and (select count(*) = 1 from "HubDedAI".organizacoes) as cadastro_acesso \gset
 \if :cadastro_acesso
@@ -646,3 +646,79 @@ select not exists (select 1 from "HubDedAI".membros where user_id = '00000000-00
 \endif
 rollback;
 select 'CADASTRO: todos os testes passaram' as resultado;
+
+-- 17. LICENÇAS: check-in das instalações chega pela chave pública, só a equipe DED AI vê.
+reset role;
+select set_config('request.jwt.claims', '', false);
+begin;
+select pg_temp.como('', 'anon');
+select ("HubDedAI".registrar_checkin('{"instancia_id": "aaaaaaaa-0000-0000-0000-000000000001", "evento": "diario", "versao": "1.2.0",
+          "cliente": "não deve gravar", "contadores": {"usuarios": 3}}')->>'ok')::boolean as ck_community \gset
+select ("HubDedAI".registrar_checkin('{"instancia_id": "aaaaaaaa-0000-0000-0000-000000000002", "evento": "ativacao", "versao": "1.2.0",
+          "licenca_hash": "abababababababababababababababababababababababababababababababab", "cliente": "Loja X", "plano": "profissional", "expira_em": "2027-12-31",
+          "contadores": {"organizacoes": 1, "usuarios": 12, "conexoes": 7, "execucoes_24h": 40, "segredo": "x"}}')->>'ok')::boolean as ck_licenca \gset
+select "HubDedAI".registrar_checkin('{"instancia_id": "aaaaaaaa-0000-0000-0000-000000000002", "evento": "diario", "versao": "1.2.1",
+          "licenca_hash": "abababababababababababababababababababababababababababababababab"}')->>'motivo' = 'repetido' as ck_repetido \gset
+select not has_table_privilege('anon', '"HubDedAI".instalacoes', 'select') as ck_anon_nao_le \gset
+do $$ begin
+  perform "HubDedAI".registrar_checkin('{"instancia_id": "aaaaaaaa-0000-0000-0000-000000000003", "licenca_hash": "xyz"}');
+  raise exception 'aceitou hash inválido';
+exception when sqlstate '22023' then null; end $$;
+do $$ begin
+  perform "HubDedAI".registrar_checkin_manual('{"instancia_id": "aaaaaaaa-0000-0000-0000-000000000004"}');
+  raise exception 'anon fez check-in manual';
+exception when insufficient_privilege then null; end $$;
+\if :ck_community
+\else
+  select 1/0 as checkin_community_recusado;
+\endif
+\if :ck_licenca
+\else
+  select 1/0 as checkin_licenca_recusado;
+\endif
+\if :ck_repetido
+\else
+  select 1/0 as checkin_sem_limite;
+\endif
+\if :ck_anon_nao_le
+\else
+  select 1/0 as anon_le_instalacoes;
+\endif
+-- cliente comum não vê; super admin vê os dois, sem nome no Community e só os contadores conhecidos
+select pg_temp.como('00000000-0000-0000-0000-00000000000a');
+select count(*) = 0 as ck_cliente_nao_ve from "HubDedAI".instalacoes \gset
+select pg_temp.como('00000000-0000-0000-0000-000000000001');
+select count(*) = 2
+   and (select cliente is null and plano = 'community' and contadores = '{}' from "HubDedAI".instalacoes
+         where instancia_id = 'aaaaaaaa-0000-0000-0000-000000000001')
+   and (select contadores = '{"organizacoes": 1, "usuarios": 12, "conexoes": 7, "execucoes_24h": 40}'::jsonb
+               and plano = 'profissional' and expira_em = '2027-12-31' and ativada_em is not null
+          from "HubDedAI".instalacoes where instancia_id = 'aaaaaaaa-0000-0000-0000-000000000002')
+   and (select count(*) = 2 from "HubDedAI".instalacoes_eventos)
+   as ck_super_ve from "HubDedAI".instalacoes \gset
+select ("HubDedAI".registrar_checkin_manual('{"instancia_id": "aaaaaaaa-0000-0000-0000-000000000005", "versao": "1.0.0",
+          "licenca_hash": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd", "cliente": "Isolada SA", "plano": "empresa"}')->>'ok')::boolean as ck_manual_ok \gset
+select :'ck_manual_ok'::boolean and (select origem = 'manual' from "HubDedAI".instalacoes
+                           where instancia_id = 'aaaaaaaa-0000-0000-0000-000000000005') as ck_manual \gset
+\if :ck_cliente_nao_ve
+\else
+  select 1/0 as cliente_ve_instalacoes;
+\endif
+\if :ck_super_ve
+\else
+  select 1/0 as super_nao_ve_instalacoes;
+\endif
+\if :ck_manual
+\else
+  select 1/0 as checkin_manual_falhou;
+\endif
+-- numa instalação própria, check-in é ignorado
+reset role;
+insert into "HubDedAI".config (chave, valor) values ('edicao', '"community"') on conflict (chave) do update set valor = excluded.valor;
+select "HubDedAI".registrar_checkin('{"instancia_id": "aaaaaaaa-0000-0000-0000-000000000006"}')->>'motivo' = 'ignorado' as ck_ignorado \gset
+\if :ck_ignorado
+\else
+  select 1/0 as checkin_aceito_fora_da_nuvem;
+\endif
+rollback;
+select 'LICENÇAS: todos os testes passaram' as resultado;

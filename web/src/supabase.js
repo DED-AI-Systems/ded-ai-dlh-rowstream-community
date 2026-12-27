@@ -19,7 +19,7 @@ function check({ data, error }) {
 export function traduzir(msg) {
   if (/captcha/i.test(msg)) return $t('Confirme que você não é um robô e tente de novo.')
   if (/Invalid login credentials/i.test(msg)) return $t('E-mail ou senha incorretos.')
-  if (/Invalid schema|schema must be one of/i.test(msg)) return $t('O Hub está em manutenção: o banco ainda não foi liberado. Tente de novo em instantes.')
+  if (/Invalid schema|schema must be one of/i.test(msg)) return $t('O Rowstream está em manutenção: o banco ainda não foi liberado. Tente de novo em instantes.')
   if (/JWT expired/i.test(msg)) return $t('Sessão expirada. Entre de novo.')
   if (/row-level security|permission denied/i.test(msg)) return $t('Sem permissão para esta ação.')
   // mensagens do banco (raise exception) em português: traduz pela mesma tabela, trocando os números

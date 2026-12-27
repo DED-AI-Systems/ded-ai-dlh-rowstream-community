@@ -132,7 +132,7 @@ def test_sqlserver():
 
     h, p = os.environ["HUB_TESTE_SQLSERVER"].split(":")
     dest = DESTINATIONS["sqlserver_destino"](
-        {"host": h, "port": int(p), "database": "master", "username": "sa", "password": "Hub@teste123"}
+        {"host": h, "port": int(p), "database": "master", "username": "sa", "password": "Rowstream@teste123"}
     )
     with dest.engine().begin() as c:
         c.execute(sa.text("drop table if exists dbo.erp__clientes"))
