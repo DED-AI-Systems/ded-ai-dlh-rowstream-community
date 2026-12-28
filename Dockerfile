@@ -21,7 +21,7 @@ COPY --chmod=755 nginx/40-hub-config.sh /docker-entrypoint.d/40-hub-config.sh
 COPY --from=painel /web/dist /usr/share/nginx/html
 RUN chmod -R a+rX /usr/share/nginx/html
 LABEL org.opencontainers.image.title="rowstream-web" \
-      org.opencontainers.image.source="https://github.com/DED-AI-Systems/ded-ai-rowstream-community" \
+      org.opencontainers.image.source="https://github.com/DED-AI-Systems/ded-ai-dlh-rowstream-community" \
       org.opencontainers.image.licenses="Elastic-2.0" \
       org.opencontainers.image.version="${VERSAO}"
 EXPOSE 80
@@ -46,7 +46,7 @@ COPY --from=build /opt/venv /opt/venv
 COPY supabase /opt/hub/supabase
 RUN chmod -R a+rX /opt/hub /opt/venv
 LABEL org.opencontainers.image.title="rowstream-worker" \
-      org.opencontainers.image.source="https://github.com/DED-AI-Systems/ded-ai-rowstream-community" \
+      org.opencontainers.image.source="https://github.com/DED-AI-Systems/ded-ai-dlh-rowstream-community" \
       org.opencontainers.image.licenses="Elastic-2.0" \
       org.opencontainers.image.version="${VERSAO}"
 RUN mkdir -p /dados && chown 1000 /dados

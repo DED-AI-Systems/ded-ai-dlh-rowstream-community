@@ -8,9 +8,9 @@ import { t as $t, LOCALE } from '../i18n.js'
 const props = defineProps({ linkZap: { type: Function, required: true } })
 const emit = defineEmits(['contato'])
 const anual = ref(true)
-const REPO = 'https://github.com/DED-AI-Systems/ded-ai-rowstream-community'
+const REPO = 'https://github.com/DED-AI-Systems/ded-ai-dlh-rowstream-community'
 const copiado = ref(false)
-const COMANDO = 'git clone https://github.com/DED-AI-Systems/ded-ai-rowstream-community && cd ded-ai-rowstream-community && ./configurar.sh && docker compose up -d'
+const COMANDO = 'git clone https://github.com/DED-AI-Systems/ded-ai-dlh-rowstream-community && cd ded-ai-dlh-rowstream-community && ./configurar.sh && docker compose up -d'
 
 const PLANOS = [
   {

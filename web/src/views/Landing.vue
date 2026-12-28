@@ -12,7 +12,7 @@ import { computed, onMounted, ref } from 'vue'
 import { t as $t } from '../i18n.js'
 const zap = import.meta.env.VITE_WHATSAPP || '5531983265605'
 const linkZap = (t) => `https://wa.me/${zap}?text=${encodeURIComponent(t)}`
-const REPO = 'https://github.com/DED-AI-Systems/ded-ai-rowstream-community'
+const REPO = 'https://github.com/DED-AI-Systems/ded-ai-dlh-rowstream-community'
 const DOCKER = 'https://hub.docker.com/u/dedaisystems'
 const menuAberto = ref(false)
 
