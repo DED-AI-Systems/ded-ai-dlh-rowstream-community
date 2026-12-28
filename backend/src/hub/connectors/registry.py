@@ -104,9 +104,9 @@ def publish_catalog(session) -> int:
     # Instalação própria: o Lakehouse DED AI é do Rowstream Cloud (bronze por organização na conta da DED AI).
     session.flush()
     session.execute(
-        text("""update "HubDedAI".conectores set ativo = false where id = 'dedai_lakehouse'
-                            and to_regprocedure('"HubDedAI".edicao()') is not null
-                            and "HubDedAI".edicao() <> 'cloud'""")
+        text("""update rowstream.conectores set ativo = false where id = 'dedai_lakehouse'
+                            and to_regprocedure('rowstream.edicao()') is not null
+                            and rowstream.edicao() <> 'cloud'""")
     )
     return count
 
@@ -139,12 +139,12 @@ def catalog_sql() -> str:
     )
     return (
         header
-        + 'insert into "HubDedAI".conectores (id, tipo, titulo, categoria, descricao, campos) values\n'
+        + "insert into rowstream.conectores (id, tipo, titulo, categoria, descricao, campos) values\n"
         + ",\n".join(rows)
         + "\non conflict (id) do update set\n"
         + "  tipo = excluded.tipo, titulo = excluded.titulo, categoria = excluded.categoria,\n"
         + "  descricao = excluded.descricao, campos = excluded.campos, ativo = true, atualizado_em = now()\n"
-        + 'where not "HubDedAI".conectores.personalizado;\n'
+        + "where not rowstream.conectores.personalizado;\n"
     )
 
 

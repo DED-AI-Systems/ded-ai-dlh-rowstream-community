@@ -1,4 +1,4 @@
-# Ordem das migrações do banco (Supabase, schema "HubDedAI"). Uma por linha, da mais antiga para a mais nova.
+# Ordem das migrações do banco (Supabase, schema "rowstream"). Uma por linha, da mais antiga para a mais nova.
 # O scripts/migrar.sh segue esta lista: aplica o que é novo ou mudou e TUDO o que vem depois.
 # Arquivo novo: acrescente no fim (schema_<assunto>.sql). Todos podem rodar de novo sem apagar dados.
 schema.sql

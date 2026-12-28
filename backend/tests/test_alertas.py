@@ -60,53 +60,53 @@ def test_falha_vira_push(db, expo):
         for uid, email in ((ADMIN, "admin@padaria.com"), (MEMBRO, "membro@padaria.com")):
             conn.execute(text("insert into auth.users (id, email) values (:u, :e)"), {"u": uid, "e": email})
         conn.execute(
-            text("""insert into "HubDedAI".organizacoes (id, nome, status) values (:o, 'Padaria', 'ativa')"""),
+            text("""insert into rowstream.organizacoes (id, nome, status) values (:o, 'Padaria', 'ativa')"""),
             {"o": ORG},
         )
         conn.execute(
             text(
-                """insert into "HubDedAI".membros (organizacao_id, user_id, papel) values (:o, :a, 'admin'), (:o, :m, 'qa')"""
+                """insert into rowstream.membros (organizacao_id, user_id, papel) values (:o, :a, 'admin'), (:o, :m, 'qa')"""
             ),
             {"o": ORG, "a": ADMIN, "m": MEMBRO},
         )
         conn.execute(
-            text("""insert into "HubDedAI".conectores (id, tipo, titulo, categoria) values
+            text("""insert into rowstream.conectores (id, tipo, titulo, categoria) values
                              ('postgres', 'fonte', 'PostgreSQL', 'banco'), ('lakehouse', 'destino', 'Lakehouse', 'destino')
                              on conflict do nothing""")
         )
         f = conn.execute(
             text(
-                """insert into "HubDedAI".fontes (organizacao_id, nome, conector) values (:o, 'ERP', 'postgres') returning id"""
+                """insert into rowstream.fontes (organizacao_id, nome, conector) values (:o, 'ERP', 'postgres') returning id"""
             ),
             {"o": ORG},
         ).scalar()
         d = conn.execute(
             text(
-                """insert into "HubDedAI".destinos (organizacao_id, nome, conector) values (:o, 'Lake', 'lakehouse') returning id"""
+                """insert into rowstream.destinos (organizacao_id, nome, conector) values (:o, 'Lake', 'lakehouse') returning id"""
             ),
             {"o": ORG},
         ).scalar()
         c = conn.execute(
             text(
-                """insert into "HubDedAI".conexoes (organizacao_id, nome, fonte_id, destino_id) values (:o, 'ERP → Lake', :f, :d) returning id"""
+                """insert into rowstream.conexoes (organizacao_id, nome, fonte_id, destino_id) values (:o, 'ERP → Lake', :f, :d) returning id"""
             ),
             {"o": ORG, "f": f, "d": d},
         ).scalar()
         # admin tem dois celulares (um já desinstalou o app); o membro não tem nenhum
         conn.execute(
-            text("""insert into "HubDedAI".aparelhos (user_id, token) values
+            text("""insert into rowstream.aparelhos (user_id, token) values
                     (:a, 'ExponentPushToken[celular]'), (:a, 'ExponentPushToken[desinstalado]')"""),
             {"a": ADMIN},
         )
         e = conn.execute(
             text(
-                """insert into "HubDedAI".execucoes (conexao_id, organizacao_id, status) values (:c, :o, 'executando') returning id"""
+                """insert into rowstream.execucoes (conexao_id, organizacao_id, status) values (:c, :o, 'executando') returning id"""
             ),
             {"c": c, "o": ORG},
         ).scalar()
         conn.execute(
             text(
-                """update "HubDedAI".execucoes set status = 'falhou', erro = 'timeout', finalizada_em = now() where id = :e"""
+                """update rowstream.execucoes set status = 'falhou', erro = 'timeout', finalizada_em = now() where id = :e"""
             ),
             {"e": e},
         )
@@ -118,8 +118,8 @@ def test_falha_vira_push(db, expo):
     assert msg["data"]["conexao_id"] == str(c) and msg["channelId"] == "alertas"
 
     with db.connect() as conn:
-        situacao = dict(conn.execute(text("""select user_id, push from "HubDedAI".notificacoes""")).all())
+        situacao = dict(conn.execute(text("""select user_id, push from rowstream.notificacoes""")).all())
         assert situacao == {ADMIN: "enviado", MEMBRO: "sem_aparelho"}
-        tokens = conn.execute(text("""select token from "HubDedAI".aparelhos""")).scalars().all()
+        tokens = conn.execute(text("""select token from rowstream.aparelhos""")).scalars().all()
         assert tokens == ["ExponentPushToken[celular]"]  # o recusado pelo Expo saiu
     assert entregar_alertas() == 0  # nada pendente: não manda de novo

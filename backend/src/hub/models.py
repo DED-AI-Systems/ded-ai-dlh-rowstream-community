@@ -1,4 +1,4 @@
-"""Tabelas do schema "HubDedAI" no Supabase (definidas em supabase/schema.sql).
+"""Tabelas do schema "rowstream" no Supabase (definidas em supabase/schema.sql).
 
 O worker usa só estas; o painel (Vue) fala direto com o Supabase, com RLS por organização.
 """
@@ -15,7 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from hub.db import Base
 from hub.timeutil import now
 
-SCHEMA = "HubDedAI"
+SCHEMA = "rowstream"
 JSONType = JSON().with_variant(JSONB(), "postgresql")
 
 

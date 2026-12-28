@@ -8,9 +8,9 @@
 -- Painel: Licenças (super admin).
 -- =====================================================================================
 
-set search_path = "HubDedAI", public, extensions;
+set search_path = "rowstream", public, extensions;
 
-create table if not exists "HubDedAI".instalacoes (
+create table if not exists "rowstream".instalacoes (
   instancia_id    uuid primary key,          -- gerado na instalação, sem relação com o cliente
   licenca_hash    text,                      -- sha256 da chave; null = Community
   cliente         text,
@@ -24,30 +24,30 @@ create table if not exists "HubDedAI".instalacoes (
   contadores      jsonb not null default '{}',
   origem          text not null default 'automatica' check (origem in ('automatica', 'manual'))
 );
-create index if not exists instalacoes_licenca on "HubDedAI".instalacoes (licenca_hash);
+create index if not exists instalacoes_licenca on "rowstream".instalacoes (licenca_hash);
 
-create table if not exists "HubDedAI".instalacoes_eventos (
+create table if not exists "rowstream".instalacoes_eventos (
   id            bigserial primary key,
-  instancia_id  uuid not null references "HubDedAI".instalacoes(instancia_id) on delete cascade,
+  instancia_id  uuid not null references "rowstream".instalacoes(instancia_id) on delete cascade,
   evento        text not null check (evento in ('ativacao', 'diario', 'manual')),
   versao        text not null default '',
   contadores    jsonb not null default '{}',
   criado_em     timestamptz not null default now()
 );
-create index if not exists instalacoes_eventos_inst on "HubDedAI".instalacoes_eventos (instancia_id, criado_em desc);
+create index if not exists instalacoes_eventos_inst on "rowstream".instalacoes_eventos (instancia_id, criado_em desc);
 
-alter table "HubDedAI".instalacoes enable row level security;
-alter table "HubDedAI".instalacoes_eventos enable row level security;
-revoke all on "HubDedAI".instalacoes, "HubDedAI".instalacoes_eventos from public, anon, authenticated;
-grant select on "HubDedAI".instalacoes, "HubDedAI".instalacoes_eventos to authenticated;
-drop policy if exists instalacoes_ler on "HubDedAI".instalacoes;
-create policy instalacoes_ler on "HubDedAI".instalacoes for select to authenticated using ("HubDedAI".eh_super_admin());
-drop policy if exists instalacoes_eventos_ler on "HubDedAI".instalacoes_eventos;
-create policy instalacoes_eventos_ler on "HubDedAI".instalacoes_eventos for select to authenticated using ("HubDedAI".eh_super_admin());
+alter table "rowstream".instalacoes enable row level security;
+alter table "rowstream".instalacoes_eventos enable row level security;
+revoke all on "rowstream".instalacoes, "rowstream".instalacoes_eventos from public, anon, authenticated;
+grant select on "rowstream".instalacoes, "rowstream".instalacoes_eventos to authenticated;
+drop policy if exists instalacoes_ler on "rowstream".instalacoes;
+create policy instalacoes_ler on "rowstream".instalacoes for select to authenticated using ("rowstream".eh_super_admin());
+drop policy if exists instalacoes_eventos_ler on "rowstream".instalacoes_eventos;
+create policy instalacoes_eventos_ler on "rowstream".instalacoes_eventos for select to authenticated using ("rowstream".eh_super_admin());
 
 -- Valida e grava um check-in. Campos desconhecidos são ignorados; contadores só os números conhecidos.
-create or replace function "HubDedAI"._checkin(p jsonb, p_origem text) returns jsonb
-language plpgsql security definer set search_path = "HubDedAI", public as $$
+create or replace function "rowstream"._checkin(p jsonb, p_origem text) returns jsonb
+language plpgsql security definer set search_path = "rowstream", public as $$
 declare
   inst uuid;
   ev text := coalesce(p->>'evento', 'diario');
@@ -58,7 +58,7 @@ declare
   k text;
   ult timestamptz;
 begin
-  if "HubDedAI".edicao() <> 'cloud' then return jsonb_build_object('ok', false, 'motivo', 'ignorado'); end if;
+  if "rowstream".edicao() <> 'cloud' then return jsonb_build_object('ok', false, 'motivo', 'ignorado'); end if;
   if p is null or jsonb_typeof(p) <> 'object' or length(p::text) > 4000 then
     raise exception 'check-in inválido' using errcode = '22023';
   end if;
@@ -78,13 +78,13 @@ begin
     end loop;
   end if;
 
-  select ultimo_contato into ult from "HubDedAI".instalacoes where instancia_id = inst;
+  select ultimo_contato into ult from "rowstream".instalacoes where instancia_id = inst;
   -- Contra repetição: um contato a cada 10 minutos por instalação (a ativação sempre entra).
   if ult is not null and ult > now() - interval '10 minutes' and ev = 'diario' then
     return jsonb_build_object('ok', true, 'motivo', 'repetido');
   end if;
 
-  insert into "HubDedAI".instalacoes as i (instancia_id, licenca_hash, cliente, plano, expira_em, versao,
+  insert into "rowstream".instalacoes as i (instancia_id, licenca_hash, cliente, plano, expira_em, versao,
                                             ativada_em, contadores, origem)
   values (inst, hash, case when hash is null then null else left(nullif(trim(p->>'cliente'), ''), 120) end, plano,
           case when hash is not null and (p->>'expira_em') ~ '^\d{4}-\d{2}-\d{2}$' then (p->>'expira_em')::date end,
@@ -97,47 +97,47 @@ begin
                       then now() else i.ativada_em end;
 
   -- Histórico: guarda a ativação e um contato por dia (os outros só atualizam o resumo acima).
-  if ev <> 'diario' or not exists (select 1 from "HubDedAI".instalacoes_eventos
+  if ev <> 'diario' or not exists (select 1 from "rowstream".instalacoes_eventos
                                     where instancia_id = inst and criado_em > now() - interval '20 hours') then
-    insert into "HubDedAI".instalacoes_eventos (instancia_id, evento, versao, contadores) values (inst, ev, versao, cont);
+    insert into "rowstream".instalacoes_eventos (instancia_id, evento, versao, contadores) values (inst, ev, versao, cont);
   end if;
-  delete from "HubDedAI".instalacoes_eventos where instancia_id = inst and criado_em < now() - interval '400 days';
+  delete from "rowstream".instalacoes_eventos where instancia_id = inst and criado_em < now() - interval '400 days';
   return jsonb_build_object('ok', true);
 end $$;
-revoke execute on function "HubDedAI"._checkin(jsonb, text) from public, anon, authenticated;
+revoke execute on function "rowstream"._checkin(jsonb, text) from public, anon, authenticated;
 
 -- Chamado pelas instalações (sem login, pela chave pública do Rowstream Cloud).
-create or replace function "HubDedAI".registrar_checkin(p jsonb) returns jsonb
-language sql security definer set search_path = "HubDedAI", public as $$
-  select "HubDedAI"._checkin(p, 'automatica');
+create or replace function "rowstream".registrar_checkin(p jsonb) returns jsonb
+language sql security definer set search_path = "rowstream", public as $$
+  select "rowstream"._checkin(p, 'automatica');
 $$;
-revoke execute on function "HubDedAI".registrar_checkin(jsonb) from public;
-grant execute on function "HubDedAI".registrar_checkin(jsonb) to anon, authenticated;
+revoke execute on function "rowstream".registrar_checkin(jsonb) from public;
+grant execute on function "rowstream".registrar_checkin(jsonb) to anon, authenticated;
 
 -- Ativação manual (cliente sem acesso à internet): o super admin cola o relatório gerado por
 -- "hub licenca relatorio" na tela Licenças.
-create or replace function "HubDedAI".registrar_checkin_manual(p jsonb) returns jsonb
-language plpgsql security definer set search_path = "HubDedAI", public as $$
+create or replace function "rowstream".registrar_checkin_manual(p jsonb) returns jsonb
+language plpgsql security definer set search_path = "rowstream", public as $$
 begin
-  if not "HubDedAI".eh_super_admin() then raise exception 'só a equipe DED AI' using errcode = '42501'; end if;
-  return "HubDedAI"._checkin(p, 'manual');
+  if not "rowstream".eh_super_admin() then raise exception 'só a equipe DED AI' using errcode = '42501'; end if;
+  return "rowstream"._checkin(p, 'manual');
 end $$;
-revoke execute on function "HubDedAI".registrar_checkin_manual(jsonb) from public, anon;
-grant execute on function "HubDedAI".registrar_checkin_manual(jsonb) to authenticated;
+revoke execute on function "rowstream".registrar_checkin_manual(jsonb) from public, anon;
+grant execute on function "rowstream".registrar_checkin_manual(jsonb) to authenticated;
 
 -- A instalação própria mostra no painel se o check-in está atrasado (o worker grava em config.checkin).
-create or replace function "HubDedAI".instancia() returns jsonb
-language sql stable security definer set search_path = "HubDedAI", public as $$
+create or replace function "rowstream".instancia() returns jsonb
+language sql stable security definer set search_path = "rowstream", public as $$
   select jsonb_build_object(
-    'edicao', "HubDedAI".edicao(),
-    'licenca', case when "HubDedAI".licenca() is null then null else jsonb_build_object(
-        'plano', "HubDedAI".licenca()->>'plano', 'cliente', "HubDedAI".licenca()->>'cliente',
-        'expira_em', "HubDedAI".licenca()->>'expira_em', 'organizacoes', "HubDedAI".licenca()->'organizacoes',
-        'recursos', "HubDedAI".licenca()->'recursos') end,
+    'edicao', "rowstream".edicao(),
+    'licenca', case when "rowstream".licenca() is null then null else jsonb_build_object(
+        'plano', "rowstream".licenca()->>'plano', 'cliente', "rowstream".licenca()->>'cliente',
+        'expira_em', "rowstream".licenca()->>'expira_em', 'organizacoes', "rowstream".licenca()->'organizacoes',
+        'recursos', "rowstream".licenca()->'recursos') end,
     'checkin_atrasado', coalesce((
-        select "HubDedAI".licenca() is not null
+        select "rowstream".licenca() is not null
            and coalesce((valor->>'ultimo_ok')::timestamptz, (valor->>'primeira_tentativa')::timestamptz)
                < now() - interval '30 days'
-          from "HubDedAI".config where chave = 'checkin'), false));
+          from "rowstream".config where chave = 'checkin'), false));
 $$;
-grant execute on function "HubDedAI".instancia() to anon, authenticated;
+grant execute on function "rowstream".instancia() to anon, authenticated;

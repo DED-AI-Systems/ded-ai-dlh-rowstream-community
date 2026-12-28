@@ -74,7 +74,7 @@ def carregar(session: Session, execucao_id: str) -> Execucao:
 def reportar(session: Session, execucao_id, etapa: str, status: str | None, **dados) -> None:
     """Atualiza a etapa (pipeline_etapa). Campos ausentes ficam como estão."""
     session.execute(
-        text('select "HubDedAI".pipeline_etapa(cast(:e as uuid), :etapa, :status, cast(:d as jsonb))'),
+        text("select rowstream.pipeline_etapa(cast(:e as uuid), :etapa, :status, cast(:d as jsonb))"),
         {"e": str(execucao_id), "etapa": etapa, "status": status, "d": json.dumps(dados, default=str)},
     )
     session.commit()

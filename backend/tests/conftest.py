@@ -1,4 +1,4 @@
-"""Testes do worker com Postgres de verdade, com o schema "HubDedAI" aplicado sobre um imitador
+"""Testes do worker com Postgres de verdade, com o schema "rowstream" aplicado sobre um imitador
 mínimo do Supabase (supabase/testes/shim_supabase.sql).
 
     HUB_TEST_DATABASE_URL=postgresql+psycopg://postgres@127.0.0.1:5433/hub_teste pytest
@@ -24,13 +24,13 @@ requires_pg = pytest.mark.skipif(not PG, reason="defina HUB_TEST_DATABASE_URL")
 
 @pytest.fixture
 def db():
-    """Banco limpo: recria o schema "HubDedAI" do zero."""
+    """Banco limpo: recria o schema "rowstream" do zero."""
     from sqlalchemy import text
 
     from hub.db import engine
 
     with engine().begin() as conn:
-        conn.execute(text('drop schema if exists "HubDedAI" cascade'))
+        conn.execute(text('drop schema if exists "rowstream" cascade'))
         raw = conn.connection.driver_connection  # sem parâmetros: os % do SQL não são placeholders
         raw.execute((SUPABASE / "testes" / "shim_supabase.sql").read_text())
         conn.execute(text("delete from vault.secrets"))

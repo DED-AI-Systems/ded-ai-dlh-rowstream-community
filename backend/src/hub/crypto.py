@@ -16,5 +16,5 @@ def read_secret(session: Session, secret_id) -> dict:
         return {}
     # A função abre o Vault para o worker e para a role hub_pipeline (jobs de ingest/refine),
     # sem dar a eles acesso direto às tabelas do Vault.
-    value = session.execute(text('select "HubDedAI".ler_segredo(:id)'), {"id": str(secret_id)}).scalar()
+    value = session.execute(text("select rowstream.ler_segredo(:id)"), {"id": str(secret_id)}).scalar()
     return json.loads(value) if value else {}

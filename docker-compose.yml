@@ -80,7 +80,7 @@ services:
     depends_on: { instalar: { condition: service_completed_successfully } }
     environment:
       PGRST_DB_URI: postgres://authenticator:${AUTHENTICATOR_PASSWORD}@${DB_HOST:-db}:${DB_PORT:-5432}/${DB_NAME:-postgres}?sslmode=${DB_SSLMODE:-disable}
-      PGRST_DB_SCHEMAS: HubDedAI
+      PGRST_DB_SCHEMAS: rowstream
       PGRST_DB_ANON_ROLE: anon
       PGRST_JWT_SECRET: ${JWT_SECRET}
       PGRST_DB_USE_LEGACY_GUCS: "false"

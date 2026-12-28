@@ -24,7 +24,7 @@ def _edicao(valor: str) -> None:
     with session_scope() as s:
         s.execute(
             text(
-                "insert into \"HubDedAI\".config (chave, valor) values ('edicao', cast(:v as jsonb)) "
+                "insert into rowstream.config (chave, valor) values ('edicao', cast(:v as jsonb)) "
                 "on conflict (chave) do update set valor = excluded.valor"
             ),
             {"v": json.dumps(valor)},
@@ -42,7 +42,7 @@ def test_community_anonimo_e_diario(db, monkeypatch):
     assert talvez_enviar(_cliente(chamadas)) == "diario"
     corpo = chamadas[0]["corpo"]["p"]
     assert set(corpo) == {"instancia_id", "evento", "versao"}  # nada que identifique o cliente
-    assert chamadas[0]["headers"]["content-profile"] == "HubDedAI"
+    assert chamadas[0]["headers"]["content-profile"] == "rowstream_cloud"  # schema-da-nuvem
     assert talvez_enviar(_cliente(chamadas)) == "em dia" and len(chamadas) == 1  # uma vez por dia
 
 
@@ -69,7 +69,7 @@ def test_licenca_ativa_com_contadores_e_falha_nao_quebra(db, monkeypatch):
     with session_scope() as s:
         s.execute(
             text(
-                "insert into \"HubDedAI\".config (chave, valor) values ('licenca', "
+                "insert into rowstream.config (chave, valor) values ('licenca', "
                 '\'{"cliente": "Loja X", "plano": "profissional", "expira_em": "2027-12-31"}\')'
             )
         )
@@ -77,7 +77,8 @@ def test_licenca_ativa_com_contadores_e_falha_nao_quebra(db, monkeypatch):
     assert talvez_enviar(_cliente(falhas, status=503)) == "falhou"
     assert talvez_enviar(_cliente(falhas)) == "aguardando nova tentativa" and len(falhas) == 1
     with session_scope() as s:  # simula uma hora depois
-        s.execute(text("""update "HubDedAI".config set valor = valor - 'ultima_tentativa' where chave = 'checkin'"""))
+        sql = "update rowstream.config set valor = valor - 'ultima_tentativa' where chave = 'checkin'"
+        s.execute(text(sql))
     chamadas: list = []
     assert talvez_enviar(_cliente(chamadas)) == "ativacao"
     corpo = chamadas[0]["corpo"]["p"]

@@ -1,5 +1,5 @@
 """Conexão do worker com o Postgres do Supabase (connection string do pooler, role com acesso ao
-schema "HubDedAI" e ao Vault)."""
+schema "rowstream" e ao Vault)."""
 
 from __future__ import annotations
 

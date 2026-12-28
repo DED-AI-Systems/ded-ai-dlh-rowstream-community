@@ -29,6 +29,25 @@ from hub.licenca import Licenca, LicencaInvalida, verificar
 log = logging.getLogger("hub.instalar")
 
 
+RENOMEAR_SCHEMA_ANTIGO = """
+do $$
+declare f record; def text;
+begin
+  if to_regnamespace('"HubDedAI"') is null or to_regnamespace('rowstream') is not null then
+    return;
+  end if;
+  alter schema "HubDedAI" rename to rowstream;
+  for f in select p.oid from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'rowstream' and p.prokind in ('f', 'p') loop
+    def := pg_get_functiondef(f.oid);
+    if position('"HubDedAI"' in def) > 0 then
+      execute replace(def, '"HubDedAI"', 'rowstream');
+    end if;
+  end loop;
+end $$
+"""
+
+
 def _url_psycopg(url: str) -> str:
     return url.replace("postgresql+psycopg://", "postgresql://")
 
@@ -57,17 +76,21 @@ def aplicar_migracoes(url: str, pasta: Path) -> int:
     ]
     aplicados = 0
     with psycopg.connect(url, autocommit=True) as c:
-        c.execute('create schema if not exists "HubDedAI"')
+        # Instalações de antes do nome Rowstream usavam o schema "HubDedAI": troca o nome uma vez e
+        # corrige o texto das funções (corpo e search_path guardam o nome antigo). As migrações mudaram
+        # junto (outro sha256), então todas rodam de novo logo abaixo.
+        c.execute(RENOMEAR_SCHEMA_ANTIGO)
+        c.execute('create schema if not exists "rowstream"')
         c.execute(
-            'create table if not exists "HubDedAI"._migracoes (arquivo text primary key, sha256 text not null,'
+            "create table if not exists rowstream._migracoes (arquivo text primary key, sha256 text not null,"
             " aplicado_em timestamptz not null default now())"
         )
-        c.execute('alter table "HubDedAI"._migracoes enable row level security')
+        c.execute("alter table rowstream._migracoes enable row level security")
         refazer = False
         for nome in arquivos:
             sql = (pasta / nome).read_text(encoding="utf-8").replace("\r", "")
             sha = hashlib.sha256(sql.encode()).hexdigest()
-            atual = c.execute('select sha256 from "HubDedAI"._migracoes where arquivo = %s', (nome,)).fetchone()
+            atual = c.execute("select sha256 from rowstream._migracoes where arquivo = %s", (nome,)).fetchone()
             if not refazer and atual and atual[0] == sha:
                 continue
             refazer = True  # um arquivo mudou: ele e todos os seguintes são aplicados
@@ -75,7 +98,7 @@ def aplicar_migracoes(url: str, pasta: Path) -> int:
             with c.transaction():
                 c.execute(sql)
                 c.execute(
-                    'insert into "HubDedAI"._migracoes (arquivo, sha256) values (%s, %s) on conflict (arquivo)'
+                    "insert into rowstream._migracoes (arquivo, sha256) values (%s, %s) on conflict (arquivo)"
                     " do update set sha256 = excluded.sha256, aplicado_em = now()",
                     (nome, sha),
                 )
@@ -98,24 +121,24 @@ def configurar_edicao(url: str, lic: Licenca | None) -> None:
     plano = lic.plano if lic else "community"
     with psycopg.connect(url) as c:
         c.execute(
-            """insert into "HubDedAI".config (chave, valor) values ('edicao', %s)
+            """insert into rowstream.config (chave, valor) values ('edicao', %s)
                      on conflict (chave) do update set valor = excluded.valor, atualizado_em = now()""",
             (json.dumps(edicao),),
         )
         if lic:
             c.execute(
-                """insert into "HubDedAI".config (chave, valor) values ('licenca', %s)
+                """insert into rowstream.config (chave, valor) values ('licenca', %s)
                          on conflict (chave) do update set valor = excluded.valor, atualizado_em = now()""",
                 (json.dumps(lic.para_banco()),),
             )
         else:
-            c.execute("""delete from "HubDedAI".config where chave = 'licenca'""")
+            c.execute("""delete from rowstream.config where chave = 'licenca'""")
         # Instalação própria: sem as fontes públicas e o Lakehouse da DED AI (são do Rowstream Cloud).
-        c.execute("""delete from "HubDedAI".processos where tipo = 'publico'""")
-        c.execute("""update "HubDedAI".conectores set ativo = false where id = 'dedai_lakehouse'""")
-        c.execute("""update "HubDedAI".processos set orquestrador = 'worker' where orquestrador = 'airflow'""")
+        c.execute("""delete from rowstream.processos where tipo = 'publico'""")
+        c.execute("""update rowstream.conectores set ativo = false where id = 'dedai_lakehouse'""")
+        c.execute("""update rowstream.processos set orquestrador = 'worker' where orquestrador = 'airflow'""")
         c.execute(
-            """update "HubDedAI".organizacoes set plano_id = %s, status = 'ativa', teste_ate = null,
+            """update rowstream.organizacoes set plano_id = %s, status = 'ativa', teste_ate = null,
                             recursos = recursos || '{"sem_creditos": true}'""",
             (plano,),
         )
@@ -134,7 +157,7 @@ def criar_primeiro_admin(url: str) -> None:
     email = os.environ.get("HUB_ADMIN_EMAIL", "").strip().lower()
     senha = os.environ.get("HUB_ADMIN_PASSWORD", "")
     with psycopg.connect(url) as c:
-        if c.execute('select exists (select 1 from "HubDedAI".super_admins)').fetchone()[0]:
+        if c.execute("select exists (select 1 from rowstream.super_admins)").fetchone()[0]:
             return
     if not email or len(senha) < 8:
         log.warning("Sem admin: defina HUB_ADMIN_EMAIL e HUB_ADMIN_PASSWORD (8+ caracteres) no .env e suba de novo.")
@@ -156,13 +179,13 @@ def criar_primeiro_admin(url: str) -> None:
             time.sleep(2)
     nome_org = os.environ.get("HUB_ORG_NOME", "").strip() or "Minha empresa"
     with psycopg.connect(url) as c:
-        c.execute('insert into "HubDedAI".super_admins (user_id) values (%s) on conflict do nothing', (uid,))
-        org = c.execute('select id from "HubDedAI".organizacoes order by criada_em limit 1').fetchone()
+        c.execute("insert into rowstream.super_admins (user_id) values (%s) on conflict do nothing", (uid,))
+        org = c.execute("select id from rowstream.organizacoes order by criada_em limit 1").fetchone()
         if org is None:
-            sql = 'insert into "HubDedAI".organizacoes (nome) values (%s) returning id'
+            sql = "insert into rowstream.organizacoes (nome) values (%s) returning id"
             org = c.execute(sql, (nome_org,)).fetchone()
         c.execute(
-            """insert into "HubDedAI".membros (organizacao_id, user_id, papel, email) values (%s, %s, 'admin', %s)
+            """insert into rowstream.membros (organizacao_id, user_id, papel, email) values (%s, %s, 'admin', %s)
                      on conflict do nothing""",
             (org[0], uid, email),
         )

@@ -1,9 +1,9 @@
-// Cliente do Supabase no schema "HubDedAI". A anon key é pública; quem protege os dados é o RLS.
+// Cliente do Supabase no schema "rowstream". A anon key é pública; quem protege os dados é o RLS.
 import { createClient } from '@supabase/supabase-js'
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from './edicao.js'
 import { t as $t, LOCALE } from './i18n.js'
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { db: { schema: 'HubDedAI' } })
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { db: { schema: 'rowstream' } })
 
 export class Erro extends Error {}
 // A tarefa não terminou no prazo. status: 'pendente' (ninguém pegou) ou 'executando' (a fonte não respondeu).

@@ -14,10 +14,10 @@
 -- Rode DEPOIS do schema.sql. Pode rodar de novo sem apagar dados.
 -- =====================================================================================
 
-set search_path = "HubDedAI", public, extensions;
+set search_path = "rowstream", public, extensions;
 
 -- 1) TABELAS -----------------------------------------------------------------------------
-create table if not exists "HubDedAI".preferencias_alerta (
+create table if not exists "rowstream".preferencias_alerta (
   user_id             uuid primary key references auth.users(id) on delete cascade,
   falhas              boolean not null default true,
   recuperacoes        boolean not null default true,
@@ -25,7 +25,7 @@ create table if not exists "HubDedAI".preferencias_alerta (
   atualizado_em       timestamptz not null default now()
 );
 
-create table if not exists "HubDedAI".aparelhos (
+create table if not exists "rowstream".aparelhos (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null references auth.users(id) on delete cascade,
   token       text not null unique,                    -- ExponentPushToken[...]
@@ -34,14 +34,14 @@ create table if not exists "HubDedAI".aparelhos (
   criado_em   timestamptz not null default now(),
   usado_em    timestamptz not null default now()
 );
-create index if not exists aparelhos_user on "HubDedAI".aparelhos(user_id);
+create index if not exists aparelhos_user on "rowstream".aparelhos(user_id);
 
-create table if not exists "HubDedAI".notificacoes (
+create table if not exists "rowstream".notificacoes (
   id              bigserial primary key,
   user_id         uuid not null references auth.users(id) on delete cascade,
-  organizacao_id  uuid references "HubDedAI".organizacoes(id) on delete cascade,
-  conexao_id      uuid references "HubDedAI".conexoes(id) on delete set null,
-  execucao_id     uuid references "HubDedAI".execucoes(id) on delete set null,
+  organizacao_id  uuid references "rowstream".organizacoes(id) on delete cascade,
+  conexao_id      uuid references "rowstream".conexoes(id) on delete set null,
+  execucao_id     uuid references "rowstream".execucoes(id) on delete set null,
   tipo            text not null check (tipo in ('falha','recuperacao','aviso')),
   titulo          text not null,
   corpo           text not null default '',
@@ -52,85 +52,85 @@ create table if not exists "HubDedAI".notificacoes (
   push_em         timestamptz,
   push_erro       text not null default ''
 );
-create index if not exists notificacoes_user on "HubDedAI".notificacoes(user_id, criada_em desc);
-create index if not exists notificacoes_push on "HubDedAI".notificacoes(criada_em) where push = 'pendente';
+create index if not exists notificacoes_user on "rowstream".notificacoes(user_id, criada_em desc);
+create index if not exists notificacoes_push on "rowstream".notificacoes(criada_em) where push = 'pendente';
 
-grant select, insert, update, delete on "HubDedAI".preferencias_alerta, "HubDedAI".aparelhos,
-  "HubDedAI".notificacoes to authenticated;
-grant all on "HubDedAI".preferencias_alerta, "HubDedAI".aparelhos, "HubDedAI".notificacoes to service_role;
-grant usage, select on all sequences in schema "HubDedAI" to authenticated, service_role;
+grant select, insert, update, delete on "rowstream".preferencias_alerta, "rowstream".aparelhos,
+  "rowstream".notificacoes to authenticated;
+grant all on "rowstream".preferencias_alerta, "rowstream".aparelhos, "rowstream".notificacoes to service_role;
+grant usage, select on all sequences in schema "rowstream" to authenticated, service_role;
 
 -- 2) RLS: cada pessoa só vê e mexe no que é dela ------------------------------------------
-alter table "HubDedAI".preferencias_alerta enable row level security;
-alter table "HubDedAI".aparelhos           enable row level security;
-alter table "HubDedAI".notificacoes        enable row level security;
+alter table "rowstream".preferencias_alerta enable row level security;
+alter table "rowstream".aparelhos           enable row level security;
+alter table "rowstream".notificacoes        enable row level security;
 
-drop policy if exists preferencias_proprias on "HubDedAI".preferencias_alerta;
-create policy preferencias_proprias on "HubDedAI".preferencias_alerta for all to authenticated
+drop policy if exists preferencias_proprias on "rowstream".preferencias_alerta;
+create policy preferencias_proprias on "rowstream".preferencias_alerta for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
-drop policy if exists aparelhos_ler on "HubDedAI".aparelhos;
-create policy aparelhos_ler on "HubDedAI".aparelhos for select to authenticated using (user_id = auth.uid());
+drop policy if exists aparelhos_ler on "rowstream".aparelhos;
+create policy aparelhos_ler on "rowstream".aparelhos for select to authenticated using (user_id = auth.uid());
 
-drop policy if exists notificacoes_ler on "HubDedAI".notificacoes;
-create policy notificacoes_ler on "HubDedAI".notificacoes for select to authenticated using (user_id = auth.uid());
+drop policy if exists notificacoes_ler on "rowstream".notificacoes;
+create policy notificacoes_ler on "rowstream".notificacoes for select to authenticated using (user_id = auth.uid());
 
 -- aparelhos e notificações: escrita só pelas funções abaixo e pelo worker
-revoke insert, update, delete on "HubDedAI".aparelhos, "HubDedAI".notificacoes from authenticated;
+revoke insert, update, delete on "rowstream".aparelhos, "rowstream".notificacoes from authenticated;
 
 -- 3) FUNÇÕES DO APP -------------------------------------------------------------------------
 -- O mesmo celular pode trocar de conta: o token passa para quem entrou por último.
-create or replace function "HubDedAI".registrar_aparelho(p_token text, p_plataforma text, p_nome text default '')
-returns void language plpgsql security definer set search_path = "HubDedAI", public as $$
+create or replace function "rowstream".registrar_aparelho(p_token text, p_plataforma text, p_nome text default '')
+returns void language plpgsql security definer set search_path = "rowstream", public as $$
 begin
   if auth.uid() is null then raise exception 'Entre na sua conta.'; end if;
   if p_token is null or p_token !~ '^Expo(nent)?PushToken\[.+\]$' then raise exception 'Token de push inválido.'; end if;
-  insert into "HubDedAI".aparelhos (user_id, token, plataforma, nome)
+  insert into "rowstream".aparelhos (user_id, token, plataforma, nome)
   values (auth.uid(), p_token, coalesce(nullif(p_plataforma, ''), 'android'), left(coalesce(p_nome, ''), 80))
   on conflict (token) do update set user_id = excluded.user_id, plataforma = excluded.plataforma,
                                     nome = excluded.nome, usado_em = now();
-  insert into "HubDedAI".preferencias_alerta (user_id) values (auth.uid()) on conflict do nothing;
+  insert into "rowstream".preferencias_alerta (user_id) values (auth.uid()) on conflict do nothing;
 end $$;
 
-create or replace function "HubDedAI".remover_aparelho(p_token text) returns void
-language plpgsql security definer set search_path = "HubDedAI", public as $$
+create or replace function "rowstream".remover_aparelho(p_token text) returns void
+language plpgsql security definer set search_path = "rowstream", public as $$
 begin
-  delete from "HubDedAI".aparelhos where token = p_token and user_id = auth.uid();
+  delete from "rowstream".aparelhos where token = p_token and user_id = auth.uid();
 end $$;
 
 -- p_ids null = marca todas como lidas
-create or replace function "HubDedAI".marcar_lidas(p_ids bigint[] default null) returns int
-language plpgsql security definer set search_path = "HubDedAI", public as $$
+create or replace function "rowstream".marcar_lidas(p_ids bigint[] default null) returns int
+language plpgsql security definer set search_path = "rowstream", public as $$
 declare n int;
 begin
-  update "HubDedAI".notificacoes set lida_em = now()
+  update "rowstream".notificacoes set lida_em = now()
    where user_id = auth.uid() and lida_em is null and (p_ids is null or id = any(p_ids));
   get diagnostics n = row_count;
   return n;
 end $$;
 
-revoke execute on function "HubDedAI".registrar_aparelho(text, text, text) from public, anon;
-revoke execute on function "HubDedAI".remover_aparelho(text) from public, anon;
-revoke execute on function "HubDedAI".marcar_lidas(bigint[]) from public, anon;
-grant execute on function "HubDedAI".registrar_aparelho(text, text, text) to authenticated;
-grant execute on function "HubDedAI".remover_aparelho(text) to authenticated;
-grant execute on function "HubDedAI".marcar_lidas(bigint[]) to authenticated;
+revoke execute on function "rowstream".registrar_aparelho(text, text, text) from public, anon;
+revoke execute on function "rowstream".remover_aparelho(text) from public, anon;
+revoke execute on function "rowstream".marcar_lidas(bigint[]) from public, anon;
+grant execute on function "rowstream".registrar_aparelho(text, text, text) to authenticated;
+grant execute on function "rowstream".remover_aparelho(text) to authenticated;
+grant execute on function "rowstream".marcar_lidas(bigint[]) to authenticated;
 
 -- 4) GATILHO: execução terminou → alerta se a situação mudou --------------------------------
-create or replace function "HubDedAI".alertar_execucao() returns trigger
-language plpgsql security definer set search_path = "HubDedAI", public as $$
-declare anterior text; tipo_ text; titulo_ text; corpo_ text; c "HubDedAI".conexoes; org_nome text;
+create or replace function "rowstream".alertar_execucao() returns trigger
+language plpgsql security definer set search_path = "rowstream", public as $$
+declare anterior text; tipo_ text; titulo_ text; corpo_ text; c "rowstream".conexoes; org_nome text;
 begin
   if new.status not in ('ok','falhou') or old.status is not distinct from new.status then return null; end if;
-  select e.status into anterior from "HubDedAI".execucoes e
+  select e.status into anterior from "rowstream".execucoes e
    where e.conexao_id = new.conexao_id and e.id <> new.id and e.status in ('ok','falhou')
    order by e.finalizada_em desc nulls last limit 1;
   if new.status = 'falhou' and coalesce(anterior, 'ok') = 'ok' then tipo_ := 'falha';
   elsif new.status = 'ok' and anterior = 'falhou' then tipo_ := 'recuperacao';
   else return null; end if;
 
-  select * into c from "HubDedAI".conexoes where id = new.conexao_id;
-  select nome into org_nome from "HubDedAI".organizacoes where id = new.organizacao_id;
+  select * into c from "rowstream".conexoes where id = new.conexao_id;
+  select nome into org_nome from "rowstream".organizacoes where id = new.organizacao_id;
   if tipo_ = 'falha' then
     titulo_ := 'Falhou: ' || c.nome;
     corpo_  := org_nome || ' · ' || left(coalesce(nullif(new.erro, ''), 'erro sem mensagem'), 160);
@@ -139,20 +139,20 @@ begin
     corpo_  := org_nome || ' · ' || to_char(new.linhas, 'FM999G999G999G999') || ' linhas sincronizadas';
   end if;
 
-  insert into "HubDedAI".notificacoes (user_id, organizacao_id, conexao_id, execucao_id, tipo, titulo, corpo)
+  insert into "rowstream".notificacoes (user_id, organizacao_id, conexao_id, execucao_id, tipo, titulo, corpo)
   select q.user_id, new.organizacao_id, new.conexao_id, new.id, tipo_, titulo_, corpo_
-    from (select m.user_id from "HubDedAI".membros m where m.organizacao_id = new.organizacao_id
+    from (select m.user_id from "rowstream".membros m where m.organizacao_id = new.organizacao_id
           union
-          select s.user_id from "HubDedAI".super_admins s
-            join "HubDedAI".preferencias_alerta p on p.user_id = s.user_id and p.todas_organizacoes) q
-    left join "HubDedAI".preferencias_alerta p on p.user_id = q.user_id
+          select s.user_id from "rowstream".super_admins s
+            join "rowstream".preferencias_alerta p on p.user_id = s.user_id and p.todas_organizacoes) q
+    left join "rowstream".preferencias_alerta p on p.user_id = q.user_id
    where case tipo_ when 'falha' then coalesce(p.falhas, true) else coalesce(p.recuperacoes, true) end;
   return null;
 end $$;
-revoke execute on function "HubDedAI".alertar_execucao() from public, anon, authenticated;
+revoke execute on function "rowstream".alertar_execucao() from public, anon, authenticated;
 
-drop trigger if exists alertar on "HubDedAI".execucoes;
-create trigger alertar after update of status on "HubDedAI".execucoes
-  for each row execute function "HubDedAI".alertar_execucao();
+drop trigger if exists alertar on "rowstream".execucoes;
+create trigger alertar after update of status on "rowstream".execucoes
+  for each row execute function "rowstream".alertar_execucao();
 
 notify pgrst, 'reload schema';

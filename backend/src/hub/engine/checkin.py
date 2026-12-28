@@ -32,14 +32,14 @@ NOVA_TENTATIVA = timedelta(hours=1)
 
 
 def _ler_config(s, chave: str):
-    linha = s.execute(text('select valor from "HubDedAI".config where chave = :c'), {"c": chave}).first()
+    linha = s.execute(text("select valor from rowstream.config where chave = :c"), {"c": chave}).first()
     return linha[0] if linha else None
 
 
 def _gravar_config(s, chave: str, valor) -> None:
     s.execute(
         text(
-            'insert into "HubDedAI".config (chave, valor) values (:c, cast(:v as jsonb)) '
+            "insert into rowstream.config (chave, valor) values (:c, cast(:v as jsonb)) "
             "on conflict (chave) do update set valor = excluded.valor, atualizado_em = now()"
         ),
         {"c": chave, "v": json.dumps(valor)},
@@ -67,10 +67,10 @@ def montar(s, evento: str) -> dict:
     if licenca and chave:
         conta = s.execute(
             text(
-                'select (select count(*) from "HubDedAI".organizacoes), '
-                '(select count(distinct user_id) from "HubDedAI".membros), '
-                '(select count(*) from "HubDedAI".conexoes), '
-                "(select count(*) from \"HubDedAI\".execucoes where criada_em > now() - interval '24 hours')"
+                "select (select count(*) from rowstream.organizacoes), "
+                "(select count(distinct user_id) from rowstream.membros), "
+                "(select count(*) from rowstream.conexoes), "
+                "(select count(*) from rowstream.execucoes where criada_em > now() - interval '24 hours')"
             )
         ).one()
         corpo |= {
@@ -124,7 +124,7 @@ def talvez_enviar(cliente_http: httpx.Client | None = None) -> str:
                     json={"p": corpo},
                     headers={
                         "apikey": cfg.checkin_chave,
-                        "Content-Profile": "HubDedAI",
+                        "Content-Profile": "rowstream_cloud",  # schema-da-nuvem (o check-in vai para o Rowstream Cloud)
                         "Content-Type": "application/json",
                     },
                 )

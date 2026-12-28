@@ -56,12 +56,12 @@ def test_fluxo_completo(db, tmp_path):
     with db.begin() as conn:
         conn.execute(text("insert into auth.users (id, email) values (:u, 'admin@padaria.com')"), {"u": ADMIN})
         conn.execute(
-            text("""insert into "HubDedAI".organizacoes (id, nome, plano_id, status)
+            text("""insert into rowstream.organizacoes (id, nome, plano_id, status)
                              values (:o, 'Padaria São João', 'profissional', 'ativa')"""),
             {"o": ORG},
         )
         conn.execute(
-            text("""insert into "HubDedAI".membros (organizacao_id, user_id, papel) values (:o, :u, 'admin')"""),
+            text("""insert into rowstream.membros (organizacao_id, user_id, papel) values (:o, :u, 'admin')"""),
             {"o": ORG, "u": ADMIN},
         )
 
@@ -69,11 +69,11 @@ def test_fluxo_completo(db, tmp_path):
     with db.begin() as conn:
         como_admin(conn)
         token = conn.execute(
-            text("""select "HubDedAI".criar_pedido_credenciais(:o, 'postgres', 'ERP', '')"""), {"o": ORG}
+            text("""select rowstream.criar_pedido_credenciais(:o, 'postgres', 'ERP', '')"""), {"o": ORG}
         ).scalar()
         conn.execute(text("select set_config('request.jwt.claims', '{\"role\":\"anon\"}', true)"))
         fonte = conn.execute(
-            text("""select "HubDedAI".enviar_credenciais(:t, cast(:v as jsonb))"""),
+            text("""select rowstream.enviar_credenciais(:t, cast(:v as jsonb))"""),
             {
                 "t": token,
                 "v": json.dumps(
@@ -88,7 +88,7 @@ def test_fluxo_completo(db, tmp_path):
             },
         ).scalar()["fonte_id"]
         segredo = conn.execute(
-            text("""select config::text from "HubDedAI".fontes where id = :f"""), {"f": fonte}
+            text("""select config::text from rowstream.fontes where id = :f"""), {"f": fonte}
         ).scalar()
         assert "qualquer" not in segredo
 
@@ -96,11 +96,11 @@ def test_fluxo_completo(db, tmp_path):
     process_once()
     with db.begin() as conn:
         como_admin(conn)
-        conn.execute(text("""select "HubDedAI".pedir_tarefa('listar_streams', :f)"""), {"f": fonte})
+        conn.execute(text("""select rowstream.pedir_tarefa('listar_streams', :f)"""), {"f": fonte})
     process_once()
     with db.connect() as conn:
         ok, catalogo = conn.execute(
-            text("""select ultimo_teste_ok, catalogo from "HubDedAI".fontes where id = :f"""), {"f": fonte}
+            text("""select ultimo_teste_ok, catalogo from rowstream.fontes where id = :f"""), {"f": fonte}
         ).one()
         assert ok
         pedidos = next(s for s in catalogo["streams"] if s["name"] == "vendas.pedidos")
@@ -121,12 +121,12 @@ def test_fluxo_completo(db, tmp_path):
     with db.begin() as conn:
         como_admin(conn)
         lake = conn.execute(
-            text("""select "HubDedAI".salvar_destino(null, :o, 'Lakehouse', 'lakehouse',
+            text("""select rowstream.salvar_destino(null, :o, 'Lakehouse', 'lakehouse',
                                     cast(:c as jsonb), '{}')"""),
             {"o": ORG, "c": json.dumps({"uri": str(tmp_path / "lake")})},
         ).scalar()
         pg = conn.execute(
-            text("""select "HubDedAI".salvar_destino(null, :o, 'BI', 'postgres_destino', cast(:c as jsonb),
+            text("""select rowstream.salvar_destino(null, :o, 'BI', 'postgres_destino', cast(:c as jsonb),
                                   '{"password": "x"}')"""),
             {
                 "o": ORG,
@@ -136,40 +136,40 @@ def test_fluxo_completo(db, tmp_path):
             },
         ).scalar()
         c1 = conn.execute(
-            text("""insert into "HubDedAI".conexoes (organizacao_id, nome, fonte_id, destino_id, streams,
+            text("""insert into rowstream.conexoes (organizacao_id, nome, fonte_id, destino_id, streams,
                                   agenda, politica_pii, excecoes_pii)
                                   values (:o, 'Pedidos ERP', :f, :d, cast(:s as jsonb), '0 6 * * *', 'mask', '{"email": "hash"}')
                                   returning id"""),
             {"o": ORG, "f": fonte, "d": lake, "s": streams},
         ).scalar()
         c2 = conn.execute(
-            text("""insert into "HubDedAI".conexoes (organizacao_id, nome, fonte_id, destino_id, streams, politica_pii)
+            text("""insert into rowstream.conexoes (organizacao_id, nome, fonte_id, destino_id, streams, politica_pii)
                                   values (:o, 'Pedidos BI', :f, :d, cast(:s as jsonb), 'drop') returning id"""),
             {"o": ORG, "f": fonte, "d": pg, "s": streams},
         ).scalar()
         # Estas duas rodam no worker (o padrão é o Airflow: DAG gerada do banco, ver ded-ai-dlh-airflow).
         conn.execute(text("""reset role"""))
         conn.execute(
-            text("""update "HubDedAI".processos set orquestrador = 'worker' where conexao_id in (:a, :b)"""),
+            text("""update rowstream.processos set orquestrador = 'worker' where conexao_id in (:a, :b)"""),
             {"a": c1, "b": c2},
         )
         como_admin(conn)
-        conn.execute(text("""select "HubDedAI".executar_conexao(:c)"""), {"c": c1})
-        conn.execute(text("""select "HubDedAI".executar_conexao(:c)"""), {"c": c2})
+        conn.execute(text("""select rowstream.executar_conexao(:c)"""), {"c": c1})
+        conn.execute(text("""select rowstream.executar_conexao(:c)"""), {"c": c2})
     while process_once():
         pass
 
     with db.connect() as conn:
         rows = conn.execute(
             text("""select conexao_id, status, linhas, estatisticas, log, erro
-                                    from "HubDedAI".execucoes""")
+                                    from rowstream.execucoes""")
         ).all()
         assert {r.status for r in rows} == {"ok"}, [(r.erro, r.log) for r in rows]
         e1 = next(r for r in rows if r.conexao_id == c1)
         stats = e1.estatisticas["vendas.pedidos"]
         assert e1.linhas == 2 and stats["pii"]["cpf"] == {"tipo": "cpf", "politica": "mask"}
         assert stats["pii"]["email"]["politica"] == "hash"
-        assert conn.execute(text("""select count(*) from "HubDedAI".tarefas where status <> 'ok'""")).scalar() == 0
+        assert conn.execute(text("""select count(*) from rowstream.tarefas where status <> 'ok'""")).scalar() == 0
 
     part = next(Path(tmp_path / "lake").rglob("dt=*"))
     table = pq.read_table(next(part.glob("*.parquet")))
@@ -195,25 +195,25 @@ def test_fluxo_completo(db, tmp_path):
         )
     with db.begin() as conn:
         como_admin(conn)
-        conn.execute(text("""select "HubDedAI".executar_conexao(:c)"""), {"c": c2})
+        conn.execute(text("""select rowstream.executar_conexao(:c)"""), {"c": c2})
     process_once()
     with dest.connect() as conn:
         assert conn.execute(text("select count(*) from hub.pedidos_bi__vendas_pedidos")).scalar() == 3
         assert conn.execute(text("select valor from hub.pedidos_bi__vendas_pedidos where id = 1")).scalar() == 999
     with db.connect() as conn:
         estado = conn.execute(
-            text("""select estado from "HubDedAI".estados_stream where conexao_id = :c"""), {"c": c2}
+            text("""select estado from rowstream.estados_stream where conexao_id = :c"""), {"c": c2}
         ).scalar()
         assert estado["value"].startswith("2026-12-06")
 
     # 5. Organização suspensa: a execução falha com aviso claro.
     with db.begin() as conn:
-        conn.execute(text("""update "HubDedAI".organizacoes set status = 'suspensa' where id = :o"""), {"o": ORG})
+        conn.execute(text("""update rowstream.organizacoes set status = 'suspensa' where id = :o"""), {"o": ORG})
         conn.execute(
-            text("""insert into "HubDedAI".execucoes (conexao_id, organizacao_id) values (:c, :o)"""),
+            text("""insert into rowstream.execucoes (conexao_id, organizacao_id) values (:c, :o)"""),
             {"c": c1, "o": ORG},
         )
     process_once()
     with db.connect() as conn:
-        erro = conn.execute(text("""select erro from "HubDedAI".execucoes where status = 'falhou'""")).scalar()
+        erro = conn.execute(text("""select erro from rowstream.execucoes where status = 'falhou'""")).scalar()
         assert "suspensa" in erro
