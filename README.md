@@ -1,6 +1,6 @@
 # Rowstream · Community
 
-![Rowstream Community: painel com o diagrama de uma conexão](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-dlh-hub-open-source/main/docs/img/hero.png)
+![Rowstream Community: painel com o diagrama de uma conexão](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-rowstream-community/main/docs/img/hero.png)
 
 Integração de dados sem burocracia, na sua máquina. Conecte bancos, planilhas, ERPs, APIs e dados públicos
 do Brasil e entregue tudo organizado num lakehouse ou no seu banco (Postgres, MySQL, SQL Server, Oracle, MongoDB…), com a proteção de dados pessoais
@@ -27,9 +27,9 @@ Detalhes e plano anual em [rowstream.com.br/#precos](https://rowstream.com.br/#p
 
 | Diagrama da conexão | Onde os dados ficam e download |
 |---|---|
-| ![Diagrama interativo: fonte, tabelas, etapas e destino](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-dlh-hub-open-source/main/docs/img/diagrama.png) | ![Caminho de cada tabela e download em CSV, Excel ou Parquet](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-dlh-hub-open-source/main/docs/img/download.png) |
+| ![Diagrama interativo: fonte, tabelas, etapas e destino](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-rowstream-community/main/docs/img/diagrama.png) | ![Caminho de cada tabela e download em CSV, Excel ou Parquet](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-rowstream-community/main/docs/img/download.png) |
 | **Conexões** | **Processos** |
-| ![Lista de conexões com situação e frequência](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-dlh-hub-open-source/main/docs/img/conexoes.png) | ![Processos com etapas e histórico](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-dlh-hub-open-source/main/docs/img/processos.png) |
+| ![Lista de conexões com situação e frequência](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-rowstream-community/main/docs/img/conexoes.png) | ![Processos com etapas e histórico](https://raw.githubusercontent.com/DED-AI-Systems/ded-ai-rowstream-community/main/docs/img/processos.png) |
 
 ## Instalar
 
@@ -37,8 +37,8 @@ Precisa de uma máquina Linux com Docker 24+ e o plugin compose. 2 vCPU e 2 GB d
 (na AWS, uma t3.small com 20 GB de disco).
 
 ```bash
-git clone https://github.com/DED-AI-Systems/ded-ai-dlh-hub-open-source
-cd ded-ai-dlh-hub-open-source
+git clone https://github.com/DED-AI-Systems/ded-ai-rowstream-community
+cd ded-ai-rowstream-community
 ./configurar.sh            # pergunta o endereço e o e-mail do admin; gera senhas e chaves no .env
 docker compose up -d
 ```
@@ -77,7 +77,7 @@ Sobe tudo junto:
    sudo mkdir -p /usr/local/lib/docker/cli-plugins && sudo curl -fsSL \
      https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$(uname -m) \
      -o /usr/local/lib/docker/cli-plugins/docker-compose && sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
-   git clone https://github.com/DED-AI-Systems/ded-ai-dlh-hub-open-source && cd ded-ai-dlh-hub-open-source
+   git clone https://github.com/DED-AI-Systems/ded-ai-rowstream-community && cd ded-ai-rowstream-community
    ./configurar.sh && sudo docker compose up -d
    ```
 
@@ -109,7 +109,7 @@ docker compose pull && docker compose up -d
 As migrações do banco rodam sozinhas no serviço `instalar`.
 
 Versões seguem o padrão semântico (1.0.0, 1.0.1, 1.1.0...): veja as mudanças em
-[Releases](https://github.com/DED-AI-Systems/ded-ai-dlh-hub-open-source/releases). Cada imagem tem as tags
+[Releases](https://github.com/DED-AI-Systems/ded-ai-rowstream-community/releases). Cada imagem tem as tags
 `1.0.1`, `1.0`, `1` e `latest`. Em produção, fixe uma versão no `.env` (`HUB_VERSAO=1.0.1`) e troque quando
 quiser atualizar; `HUB_VERSAO=1.0` recebe só as correções da 1.0.
 

@@ -4,11 +4,11 @@ import { ref } from 'vue'
 import { t as $t } from '../i18n.js'
 
 const emit = defineEmits(['contato'])
-const REPO = 'https://github.com/DED-AI-Systems/ded-ai-dlh-hub-open-source'
+const REPO = 'https://github.com/DED-AI-Systems/ded-ai-rowstream-community'
 const DOCKER = 'https://hub.docker.com/r/dedaisystems/rowstream-web'
 const PASSOS = [
-  { cmd: 'git clone https://github.com/DED-AI-Systems/ded-ai-dlh-hub-open-source', t: $t('Baixe o projeto') },
-  { cmd: 'cd ded-ai-dlh-hub-open-source && ./configurar.sh', t: $t('Gere senhas e chaves (pergunta só o e-mail do admin)') },
+  { cmd: 'git clone https://github.com/DED-AI-Systems/ded-ai-rowstream-community', t: $t('Baixe o projeto') },
+  { cmd: 'cd ded-ai-rowstream-community && ./configurar.sh', t: $t('Gere senhas e chaves (pergunta só o e-mail do admin)') },
   { cmd: 'docker compose up -d', t: $t('Suba banco, login, painel e worker juntos') },
 ]
 const INCLUI = [
