@@ -16,7 +16,7 @@ const INCLUI = [
   { t: $t('Todos os conectores'), d: $t('Bancos, planilhas e arquivos, APIs REST e os conectores do catálogo.') },
   { t: $t('LGPD de fábrica'), d: $t('CPF, e-mail, telefone e nome detectados e pseudonimizados antes de gravar.') },
   { t: $t('Seus dados não saem'), d: $t('Tudo roda no seu servidor ou na sua conta AWS. A DED AI não vê nada.') },
-  { t: $t('Sem créditos'), d: $t('Até 10 conexões e 5 usuários, com linhas e execuções ilimitadas. Você só paga a máquina.') },
+  { t: $t('Sem créditos'), d: $t('Usuários, conexões, linhas e execuções sem limite. Você só paga a máquina.') },
   { t: $t('Download e diagrama'), d: $t('Veja o caminho de cada dado e baixe em CSV, Excel ou Parquet.') },
 ]
 const copiado = ref(-1)

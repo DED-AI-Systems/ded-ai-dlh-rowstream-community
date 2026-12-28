@@ -3,8 +3,9 @@
 -- Planos (como o Airbyte: um núcleo aberto e planos pagos) e edição da instalação.
 --
 --   Community   grátis, instalado na máquina do cliente (docker compose, licença ELv2):
---               painel, todos os conectores, LGPD, agenda, logs e alertas, 1 organização,
---               sem cobrança por execução. Papel Tech lead e Construtor com IA ficam de fora.
+--               painel, todos os conectores, LGPD, agenda, logs e alertas, 1 organização, sem
+--               limite de usuários, conexões ou linhas e sem cobrança por execução (como o
+--               Airbyte Core). Papel Tech lead, Construtor com IA e várias organizações ficam de fora.
 --   Essencial   Rowstream Cloud, créditos por mês, suporte por e-mail.
 --   Premium     + Construtor com IA, papel Tech lead, agenda de 15 min, suporte prioritário.
 --   Enterprise  + várias organizações, SLA e suporte definidos em contrato, opção de instalar no cliente.
@@ -70,9 +71,9 @@ update "rowstream".planos p set
   preco_credito = v.credito, limite_conexoes = v.conexoes, limite_linhas_mes = null,
   recursos = p.recursos || v.recursos, descricao = v.descricao, sob_consulta = v.consulta, ordem = v.ordem
 from (values
-  ('community',    'Community',    0::numeric,   null::numeric, 0::numeric,  0::numeric,    10::int,   false, -1,
+  ('community',    'Community',    0::numeric,   null::numeric, 0::numeric,  0::numeric,    null::int, false, -1,
      '{"sem_creditos": true, "construtor_ia": false, "papeis_avancados": false, "multi_org": false, "agenda_minima_min": 5, "suporte": "nenhum"}'::jsonb,
-     'Grátis para sempre na sua máquina. Núcleo completo para 1 organização, até 5 usuários e 10 conexões.'),
+     'Grátis para sempre na sua máquina. Núcleo completo para 1 organização, sem limite de usuários e conexões.'),
   ('teste',        'Teste grátis', 0,            null,          100,         0,             2,         false, 0,
      '{"construtor_ia": false, "papeis_avancados": false, "multi_org": false, "agenda_minima_min": 1440, "suporte": "email"}',
      '14 dias no Rowstream Cloud, sem cartão.'),
@@ -88,8 +89,9 @@ from (values
 ) v(id, nome, preco, anual, creditos, credito, conexoes, consulta, ordem, recursos, descricao)
 where p.id = v.id;
 
--- Usuários por organização: Community até 5 (termo de uso: docs/TERMOS-COMMUNITY.md). Planos pagos sem limite.
-update "rowstream".planos set limite_usuarios = case id when 'community' then 5 else null end;
+-- Usuários por organização: nenhum plano limita hoje (a Community também não). A coluna e a
+-- verificação ficam para um plano que venha a ter limite.
+update "rowstream".planos set limite_usuarios = null;
 
 -- Tabela pública de preços (a landing também pode ler daqui).
 create or replace function "rowstream".planos_publicos() returns jsonb
@@ -168,7 +170,7 @@ create trigger papel_plano before insert or update of papel on "rowstream".membr
   for each row execute function "rowstream".validar_papel_plano();
 revoke execute on function "rowstream".validar_papel_plano() from public, anon, authenticated;
 
--- ------------------------------------------------------------------ limite de usuários (Community: 5)
+-- ------------------------------------------------------------------ limite de usuários (do plano, se houver)
 create or replace function "rowstream".limite_usuarios(p_org uuid) returns int
 language sql stable security definer set search_path = "rowstream", public as $$
   select p.limite_usuarios from "rowstream".organizacoes o join "rowstream".planos p on p.id = o.plano_id where o.id = p_org;
@@ -183,7 +185,7 @@ begin
   select count(*) into total from "rowstream".membros
     where organizacao_id = p_org and (p_user is null or user_id is distinct from p_user);
   if total >= limite then
-    raise exception 'A versão Community permite até % usuários por instalação. Para mais pessoas ou várias equipes, veja os planos em rowstream.com.br/#precos.', limite
+    raise exception 'O plano permite até % usuários. Para mais pessoas, veja os planos em rowstream.com.br/#precos.', limite
       using errcode = '23514';
   end if;
 end $$;

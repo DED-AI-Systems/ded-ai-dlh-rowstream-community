@@ -16,7 +16,7 @@ const PLANOS = [
   {
     id: 'community', nome: 'Community', mensal: 0, anual: 0, selo: $t('Código aberto'),
     resumo: $t('Grátis para sempre, na sua máquina.'),
-    creditos: $t('Sem cobrança por execução'), conexoes: $t('Até 10 conexões e 5 usuários'),
+    creditos: $t('Sem cobrança por execução'), conexoes: $t('Usuários e conexões sem limite'),
     itens: [$t('Painel completo, igual ao da nuvem'), $t('Todos os conectores do catálogo'), $t('Proteção de dados pessoais (LGPD)'),
       $t('Agenda, histórico, logs e alertas'), $t('1 organização · papéis Admin, Desenvolvedor e QA'), $t('Uso por empresa conforme o termo de uso'), $t('Sem suporte da DED AI: você cuida da instalação')],
     cta: $t('Instalar no meu servidor'), href: REPO,

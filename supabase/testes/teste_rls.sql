@@ -531,41 +531,28 @@ select "rowstream".orquestrador_padrao() = 'worker' as worker_padrao \gset
 rollback;
 select 'PLANOS: todos os testes passaram' as resultado;
 
--- 14. LIMITES DA COMMUNITY: até 5 usuários e 10 conexões por instalação.
+-- 14. COMMUNITY SEM LIMITES: usuários e conexões à vontade (como o Airbyte Core).
 begin;
 insert into "rowstream".config (chave, valor) values ('edicao', '"community"');
 delete from "rowstream".organizacoes;
 insert into "rowstream".organizacoes (id, nome) values ('10000000-0000-0000-0000-0000000000f1', 'Minha empresa');
 insert into auth.users (id, email)
   select ('00000000-0000-0000-0000-0000000001' || lpad(i::text, 2, '0'))::uuid, 'u' || i || '@empresa.com'
-  from generate_series(1, 6) i;
+  from generate_series(1, 12) i;
 insert into "rowstream".membros (organizacao_id, user_id, papel)
   select '10000000-0000-0000-0000-0000000000f1', ('00000000-0000-0000-0000-0000000001' || lpad(i::text, 2, '0'))::uuid,
          case when i = 1 then 'admin' else 'desenvolvedor' end
-  from generate_series(1, 5) i;
-do $$ begin
-  begin
-    insert into "rowstream".membros (organizacao_id, user_id, papel)
-      values ('10000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-000000000106', 'qa');
-    raise exception 'community aceitou o 6º usuário';
-  exception when check_violation then
-    if sqlerrm not like 'A versão Community permite até 5 usuários%' then raise; end if;
-  end;
-end $$;
--- convidar também barra antes de criar a tarefa
+  from generate_series(1, 12) i;
+-- convidar mais gente também passa
 select pg_temp.como('00000000-0000-0000-0000-000000000101');
-do $$ begin
-  begin
-    perform "rowstream".convidar('10000000-0000-0000-0000-0000000000f1', 'novo@empresa.com', 'qa');
-    raise exception 'convite passou do limite';
-  exception when check_violation then null; end;
-end $$;
+select "rowstream".convidar('10000000-0000-0000-0000-0000000000f1', 'novo@empresa.com', 'qa') is not null as convite_ok \gset
 reset role;
-select (select limite_conexoes = 10 and limite_usuarios = 5 from "rowstream".planos where id = 'community')
-   and (select bool_and(limite_usuarios is null) from "rowstream".planos where id <> 'community') as limites_ok \gset
+select (select count(*) = 12 from "rowstream".membros where organizacao_id = '10000000-0000-0000-0000-0000000000f1')
+   and (select limite_conexoes is null and limite_usuarios is null from "rowstream".planos where id = 'community')
+   and (select bool_and(limite_usuarios is null) from "rowstream".planos) as limites_ok \gset
 \if :limites_ok
 \else
-  select 1/0 as limites_community_errados;
+  select 1/0 as community_com_limite;
 \endif
 rollback;
 select 'LIMITES COMMUNITY: todos os testes passaram' as resultado;

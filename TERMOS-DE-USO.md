@@ -7,20 +7,20 @@ vale o texto da ELv2.
 ## O que a Community inclui
 
 - 1 organização por instalação
-- até **5 usuários** por instalação
-- até **10 conexões** por instalação
+- usuários e conexões **sem limite**
 - linhas, execuções e agendamentos sem limite e sem créditos
 - papéis Admin, Desenvolvedor e QA
 
-Esses limites fazem parte da funcionalidade de licença do produto. A ELv2 proíbe mover, alterar,
-desativar ou contornar essa funcionalidade, ou remover ou esconder qualquer recurso protegido por ela.
-Mudar o código ou o banco para passar dos limites viola a licença.
+Os recursos dos planos pagos (Construtor com IA, papel Tech lead, várias organizações) são liberados pela
+chave de licença. A ELv2 proíbe mover, alterar, desativar ou contornar essa funcionalidade, ou remover ou
+esconder qualquer recurso protegido por ela. Mudar o código ou o banco para liberar esses recursos sem
+licença viola a licença.
 
 ## Uso por empresa
 
-A Community foi pensada para uma equipe começar e avaliar o Rowstream. Uma empresa que precise de mais usuários,
-mais conexões ou atender várias equipes (squads, áreas, filiais) deve usar um plano pago, com uma instalação
-só, várias organizações e suporte, em vez de manter várias instalações Community para contornar os limites.
+A Community pode ser usada em produção, por quantas pessoas e conexões a empresa precisar. Uma empresa que
+queira atender várias equipes separadas (squads, áreas, filiais) na mesma instalação, criar conectores com IA
+ou ter suporte usa um plano pago.
 
 Os planos pagos funcionam no Rowstream Cloud ou na sua própria infraestrutura, com uma chave de licença no `.env`:
 **https://rowstream.com.br/#precos**
