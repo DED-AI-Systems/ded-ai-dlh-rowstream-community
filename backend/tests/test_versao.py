@@ -15,7 +15,13 @@ def test_versoes_iguais():
     pyproject = tomllib.loads((RAIZ / "backend" / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     web = json.loads((RAIZ / "web" / "package.json").read_text(encoding="utf-8"))["version"]
     releases = json.loads((RAIZ / "web" / "src" / "releases.json").read_text(encoding="utf-8"))
-    assert __version__ == pyproject == web == releases[0]["versao"]
+    assert __version__ == pyproject == web
+    # A nota mais recente cobre a versão atual: a mesma (versao) ou um intervalo (versao até ate).
+    nota = releases[0]
+    v = tuple(int(x) for x in __version__.split("."))
+    de = tuple(int(x) for x in nota["versao"].split("."))
+    ate = tuple(int(x) for x in nota.get("ate", nota["versao"]).split("."))
+    assert de <= v <= ate, (__version__, nota["versao"], nota.get("ate"))
 
 
 def test_releases_nos_tres_idiomas():

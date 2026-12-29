@@ -2,6 +2,8 @@
 #   Cada push na main gera a próxima versão de correção (1.0.x) e cria a tag e o release no GitHub.
 #   Versão nova de recurso ou que quebra compatibilidade: rode à mão (Actions → imagens → Run workflow)
 #   escolhendo minor (1.1.0) ou major (2.0.0), ou ponha [minor] / [major] na mensagem do commit.
+# Antes de publicar, os testes do backend (ruff e pytest com Postgres) precisam passar: imagem
+# com teste falhando não vira versão.
 # Tags de cada imagem: 1.0.1, 1.0, 1 e latest.
 #   Docker Hub: docker.io/<DOCKERHUB_NAMESPACE>/rowstream-web e rowstream-worker
 #   GitHub:     ghcr.io/ded-ai-systems/rowstream-web e rowstream-worker
@@ -63,8 +65,30 @@ jobs:
           echo "maior=${v%%.*}" >> "$GITHUB_OUTPUT"
           echo "### Versão $v" >> "$GITHUB_STEP_SUMMARY"
 
+  testes:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.14" }
+      - run: pip install --require-hashes -r backend/requirements-dev.lock && pip install --no-deps -e backend
+      - run: ruff check backend && ruff format --check backend
+      - name: pytest
+        env:
+          PGPASSWORD: postgres
+          HUB_TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/hub_teste
+        run: |
+          psql -h localhost -U postgres -c "create database hub_teste"
+          pytest backend/tests -q
+
   publicar:
-    needs: versao
+    needs: [versao, testes]
     runs-on: ubuntu-latest
     strategy:
       matrix:

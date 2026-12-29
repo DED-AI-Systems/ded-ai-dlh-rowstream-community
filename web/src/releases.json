@@ -1,6 +1,7 @@
 [
   {
     "versao": "1.7.0",
+    "ate": "1.9.1",
     "data": "2026-12-29",
     "titulo": {
       "pt": "Dados de cada organização em objetos próprios",
@@ -14,7 +15,8 @@
         "Exceções por coluna valem também para colunas que a detecção de dados pessoais não reconheceu: dá para classificar à mão (mask, hash ou drop).",
         "Credenciais de uma API só vão para o endereço dela: próxima página ou redirecionamento para outro endereço vai sem login.",
         "Exportação para Excel grava texto que começa com = como texto (não vira fórmula); erros de banco sem os valores das linhas no log; planilhas com XML malicioso são recusadas.",
-        "Novo guia docs/seguranca.md: isolamento, entrega pelo menos uma vez, vários workers e o que fica por conta da infraestrutura."
+        "Novo guia docs/seguranca.md: isolamento, entrega pelo menos uma vez, vários workers e o que fica por conta da infraestrutura.",
+        "Da 1.7.0 à 1.9.1, o mesmo conjunto de mudanças: as versões 1.8.0 e 1.9.0 saíram só com ajustes de teste, e as imagens agora só são publicadas depois que os testes passam."
       ],
       "en": [
         "In Rowstream Cloud, tables, collections, indexes, lakehouse folders and Glue tables carry an organization code: two organizations in the same database never share an object.",
@@ -22,7 +24,8 @@
         "Per-column exceptions also apply to columns the personal data detection did not recognize: you can classify them by hand (mask, hash or drop).",
         "An API's credentials only go to its own address: a next page or redirect to another address goes without the login.",
         "Excel export writes text starting with = as text (not a formula); database errors without row values in the log; spreadsheets with malicious XML are refused.",
-        "New guide docs/seguranca.md: isolation, at-least-once delivery, several workers and what is up to the infrastructure."
+        "New guide docs/seguranca.md: isolation, at-least-once delivery, several workers and what is up to the infrastructure.",
+        "From 1.7.0 to 1.9.1, the same set of changes: versions 1.8.0 and 1.9.0 only carried test fixes, and images are now published only after the tests pass."
       ],
       "es": [
         "En Rowstream Cloud, tablas, colecciones, índices, carpetas del lakehouse y tablas de Glue llevan un código de la organización: dos organizaciones en la misma base nunca comparten un objeto.",
@@ -30,7 +33,8 @@
         "Las excepciones por columna valen también para columnas que la detección de datos personales no reconoció: se pueden clasificar a mano (mask, hash o drop).",
         "Las credenciales de una API solo van a su dirección: una página siguiente o redirección a otra dirección va sin el login.",
         "La exportación a Excel graba como texto lo que empieza con = (no se vuelve fórmula); errores de base sin los valores de las filas en el log; planillas con XML malicioso se rechazan.",
-        "Nueva guía docs/seguranca.md: aislamiento, entrega al menos una vez, varios workers y lo que depende de la infraestructura."
+        "Nueva guía docs/seguranca.md: aislamiento, entrega al menos una vez, varios workers y lo que depende de la infraestructura.",
+        "De la 1.7.0 a la 1.9.1, el mismo conjunto de cambios: las versiones 1.8.0 y 1.9.0 solo traían ajustes de pruebas, y las imágenes ahora se publican solo después de que pasan las pruebas."
       ]
     }
   },
