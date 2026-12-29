@@ -122,7 +122,9 @@ jobs:
       # workflow e não bloqueiam a versão (a correção costuma vir da imagem-base).
       - name: Scan de vulnerabilidades (Trivy)
         continue-on-error: true
-        uses: aquasecurity/trivy-action@0.28.0
+        # Fixada pelo commit (v0.36.0): em mar/2026 as tags antigas desta action foram sequestradas
+        # (GHSA-69fq-xp46-6x23) e as sem "v" foram removidas.
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ghcr.io/ded-ai-systems/rowstream-${{ matrix.alvo }}:${{ needs.versao.outputs.versao }}
           severity: CRITICAL,HIGH
