@@ -134,9 +134,9 @@ const brl = (v) => Number(v).toLocaleString(LOCALE, { style: 'currency', currenc
       <form v-if="store.podeConvidar && !(plano?.limite_usuarios && membros.length >= plano.limite_usuarios)" class="cartao cartao-in convite" @submit.prevent="convidar">
         <label class="campo"><span>{{ $t('E-mail') }}</span><input v-model="convite.email" type="email" required /></label>
         <label class="campo"><span>{{ $t('Nome') }}</span><input v-model="convite.nome" /></label>
-        <label class="campo"><span>{{ $t('Papel') }}</span><select v-model="convite.papel"><option v-for="p in PAPEIS.filter(p => store.papeisDoPlano().includes(p.id))" :key="p.id" :value="p.id">{{ p.nome }}</option></select>
-          <small class="muted">{{ PAPEIS.find(p => p.id === convite.papel)?.desc }}</small></label>
+        <label class="campo"><span>{{ $t('Papel') }}</span><select v-model="convite.papel"><option v-for="p in PAPEIS.filter(p => store.papeisDoPlano().includes(p.id))" :key="p.id" :value="p.id">{{ p.nome }}</option></select></label>
         <button class="btn btn-primario" :disabled="ocupado">{{ ocupado ? $t('Enviando…') : $t('Convidar') }}</button>
+        <small class="muted ajuda-papel">{{ PAPEIS.find(p => p.id === convite.papel)?.desc }}</small>
       </form>
       <div class="cartao">
         <table class="tabela">
@@ -208,6 +208,7 @@ const brl = (v) => Number(v).toLocaleString(LOCALE, { style: 'currency', currenc
 fieldset { border: 0; padding: 0; margin: 0; }
 .convite { display: grid; grid-template-columns: 2fr 1.5fr 1.3fr auto; gap: 12px; align-items: end; margin-bottom: 16px; }
 .convite .campo { margin: 0; }
+.ajuda-papel { grid-column: 1 / -1; margin-top: -4px; }
 .uso { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; }
 .uso span { color: var(--texto-2); font-size: 13px; display: block; }
 .uso strong { font-size: 18px; }

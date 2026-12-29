@@ -1,9 +1,10 @@
 <script setup>
 // Equipe DED AI: organizações clientes, plano, situação, liberações e faturas.
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import Cabecalho from '../../components/Cabecalho.vue'
 import { db, fmt } from '../../supabase.js'
-import { carregarOrgs } from '../../store.js'
+import { carregarOrgs, store } from '../../store.js'
+import { SITE_PRECOS } from '../../edicao.js'
 import { t as $t, LOCALE } from '../../i18n.js'
 
 const orgs = ref([])
@@ -15,6 +16,8 @@ const faturas = ref([])
 const erro = ref('')
 const ok = ref('')
 const ocupado = ref(false)
+// Na instalação própria o número de organizações vem da licença (Community: 1).
+const podeCriar = computed(() => store.limiteOrgs == null || orgs.value.length < store.limiteOrgs)
 
 async function carregar() {
   const [o, p] = await Promise.all([
@@ -71,13 +74,15 @@ const CLS = { ativa: 'ok', teste: 'aviso', suspensa: 'erro', cancelada: '' }
 
 <template>
   <section>
-    <Cabecalho :titulo="$t('Organizações')" :subtitulo="$t('Clientes do Rowstream: plano, situação e cobrança.')" />
+    <Cabecalho :titulo="$t('Organizações')" :subtitulo="store.nuvem ? $t('Clientes do Rowstream: plano, situação e cobrança.') : $t('A organização desta instalação.')" />
     <p v-if="erro" class="alerta">{{ erro }}</p>
     <p v-if="ok" class="alerta ok">{{ ok }}</p>
 
-    <form class="cartao cartao-in nova" @submit.prevent="criar">
+    <p v-if="!podeCriar" class="muted nota">{{ store.limiteOrgs === 1 ? $t('A versão Community tem uma organização por instalação. Várias organizações fazem parte do plano Enterprise.') : $t('Esta instalação já tem as {v0} organizações da licença.', { v0: store.limiteOrgs }) }}
+      <a :href="SITE_PRECOS" target="_blank" rel="noopener">{{ $t('Ver planos') }}</a></p>
+    <form v-else class="cartao cartao-in nova" :class="{ propria: !store.nuvem }" @submit.prevent="criar">
       <label class="campo"><span>{{ $t('Nova organização') }}</span><input v-model="nova.nome" required :placeholder="$t('Nome do cliente')" /></label>
-      <label class="campo"><span>{{ $t('Plano') }}</span><select v-model="nova.plano_id"><option v-for="p in planos" :key="p.id" :value="p.id">{{ p.nome }}</option></select></label>
+      <label v-if="store.nuvem" class="campo"><span>{{ $t('Plano') }}</span><select v-model="nova.plano_id"><option v-for="p in planos" :key="p.id" :value="p.id">{{ p.nome }}</option></select></label>
       <label class="campo"><span>{{ $t('E-mail do admin') }}</span><input v-model="nova.admin_email" type="email" :placeholder="$t('opcional')" /></label>
       <label class="campo"><span>{{ $t('Nome do admin') }}</span><input v-model="nova.admin_nome" /></label>
       <button class="btn btn-primario" :disabled="ocupado">{{ ocupado ? $t('Criando…') : $t('Criar') }}</button>
@@ -87,7 +92,7 @@ const CLS = { ativa: 'ok', teste: 'aviso', suspensa: 'erro', cancelada: '' }
       <table class="tabela">
         <thead><tr><th>{{ $t('Organização') }}</th><th>{{ $t('Plano') }}</th><th>{{ $t('Situação') }}</th><th>{{ $t('Membros') }}</th><th>{{ $t('Conexões') }}</th><th>{{ $t('Desde') }}</th></tr></thead>
         <tbody>
-          <tr v-for="o in orgs" :key="o.id" class="clicavel" @click="abrir(o)">
+          <tr v-for="o in orgs" :key="o.id" :class="{ clicavel: store.nuvem }" @click="store.nuvem && abrir(o)">
             <td><strong>{{ o.nome }}</strong><small class="muted" style="display:block">{{ o.documento }}</small></td>
             <td>{{ planos.find(p => p.id === o.plano_id)?.nome }}</td>
             <td><span class="selo" :class="CLS[o.status]">{{ o.status }}</span>
@@ -111,6 +116,7 @@ const CLS = { ativa: 'ok', teste: 'aviso', suspensa: 'erro', cancelada: '' }
           <small>{{ $t('Ex.: {"construtor_ia": true, "limite_conexoes": 50}') }}</small></label>
         <div class="linha"><span class="espaco" /><button class="btn btn-primario" @click="salvar">{{ $t('Salvar') }}</button></div>
 
+        <template v-if="store.nuvem">
         <h3 style="margin:22px 0 10px">{{ $t('Faturas') }}</h3>
         <form class="fat" @submit.prevent="lancarFatura">
           <input v-model="fatura.descricao" :placeholder="$t('Descrição')" required />
@@ -128,6 +134,7 @@ const CLS = { ativa: 'ok', teste: 'aviso', suspensa: 'erro', cancelada: '' }
             </tr>
           </tbody>
         </table>
+        </template>
       </div>
     </div>
   </section>
@@ -136,6 +143,8 @@ const CLS = { ativa: 'ok', teste: 'aviso', suspensa: 'erro', cancelada: '' }
 <style scoped>
 .nova { display: grid; grid-template-columns: 2fr 1fr 1.5fr 1.3fr auto; gap: 12px; align-items: end; margin-bottom: 16px; }
 .nova .campo { margin: 0; }
+.nova.propria { grid-template-columns: 2fr 1.5fr 1.3fr auto; }
+.nota { margin: 0 0 16px; }
 .painel { position: fixed; inset: 0; background: rgba(20, 20, 40, .35); display: flex; justify-content: flex-end; z-index: 10; }
 .janela { width: min(720px, 100%); height: 100%; overflow: auto; border-radius: 0; }
 .fat { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 8px; margin-bottom: 10px; }

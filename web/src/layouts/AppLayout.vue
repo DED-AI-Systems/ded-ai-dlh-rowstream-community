@@ -6,13 +6,13 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { nomePapel, store, trocarOrg } from '../store.js'
 import { supabase } from '../supabase.js'
-import { SITE_PRECOS, VERSAO } from '../edicao.js'
+import { VERSAO } from '../edicao.js'
 import { t as $t, LOCALE } from '../i18n.js'
 
 const router = useRouter()
 const route = useRoute()
 // Sem organização ainda: só as páginas da equipe DED AI abrem (para criar a primeira)
-const semOrg = computed(() => !store.orgs.length && !(store.superAdmin && ['/app/organizacoes', '/app/construtor', '/app/auditoria', '/app/licencas'].includes(route.path)))
+const semOrg = computed(() => !store.orgs.length && !['/app/novidades'].includes(route.path) && !(store.superAdmin && ['/app/dono', '/app/organizacoes', '/app/construtor', '/app/auditoria', '/app/licencas'].includes(route.path)))
 const nav = computed(() => [
   { to: '/app/painel', label: $t('Painel'), icone: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z' },
   { to: '/app/conexoes', label: $t('Conexões'), icone: 'M4 12h6m4 0h6M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0' },
@@ -23,11 +23,16 @@ const nav = computed(() => [
   ...(store.semCreditos ? [] : [{ to: '/app/creditos', label: $t('Créditos'), icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10m-3-7.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8-1.3 1.7-3 1.7-3 .8-3 1.8 1.3 1.8 3 1.8 3-.8 3-1.8' }]),
   { to: '/app/configuracoes', label: $t('Configurações'), icone: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.2-1.3L14.3 3h-4l-.4 2.4a7.4 7.4 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7.4 7.4 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3Z' },
 ])
-const navSuper = [
-  ...(store.nuvem ? [{ to: '/app/licencas', label: $t('Licenças'), icone: 'M15 7a3 3 0 1 1-3 3m3-3a3 3 0 0 0-3 3m3-3h.01M12 10 4 18v2h3l1-1v-2h2v-2h2l1.5-1.5' }] : []),
-  { to: '/app/organizacoes', label: $t('Organizações'), icone: 'M4 21V7l8-4 8 4v14M9 21v-6h6v6' },
+// Na nuvem, a área da DED AI (dono do produto). Na instalação própria, a administração da instalação.
+const navSuper = computed(() => [
+  ...(store.nuvem ? [
+    { to: '/app/dono', label: $t('Dono do produto'), icone: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9Z' },
+    { to: '/app/licencas', label: $t('Licenças'), icone: 'M15 7a3 3 0 1 1-3 3m3-3a3 3 0 0 0-3 3m3-3h.01M12 10 4 18v2h3l1-1v-2h2v-2h2l1.5-1.5' },
+  ] : []),
+  { to: '/app/organizacoes', label: store.nuvem ? $t('Organizações') : $t('Organização'), icone: 'M4 21V7l8-4 8 4v14M9 21v-6h6v6' },
   { to: '/app/auditoria', label: $t('Auditoria'), icone: 'M9 12h6M9 16h6M7 3h10l2 3v15H5V6Z' },
-]
+])
+const nomeLogo = computed(() => store.nuvem ? 'cloud' : (store.instancia.licenca ? (({ essencial: 'essencial', profissional: 'premium', empresa: 'enterprise' })[store.instancia.licenca.plano] || '') : 'community'))
 const statusOrg = computed(() => {
   const o = store.org
   if (!o) return null
@@ -43,7 +48,7 @@ async function sair() { await supabase.auth.signOut(); router.push('/app/entrar'
 <template>
   <div class="app">
     <aside class="menu">
-      <router-link to="/app" class="marca" :aria-label="$t('Rowstream')"><Logo tema="escuro" :altura="26" /></router-link>
+      <router-link to="/app" class="marca" :aria-label="$t('Rowstream')"><Logo tema="escuro" :altura="26" :edicao="nomeLogo" /></router-link>
       <label class="workspace" v-if="store.orgs.length">
         <span>{{ $t('Organização') }}</span>
         <select :value="store.orgId" @change="mudarOrg">
@@ -57,7 +62,7 @@ async function sair() { await supabase.auth.signOut(); router.push('/app/entrar'
         </router-link>
       </nav>
       <template v-if="store.superAdmin">
-        <p class="secao">{{ $t('DED AI') }}</p>
+        <p class="secao">{{ store.nuvem ? $t('DED AI') : $t('Administração') }}</p>
         <nav>
           <router-link v-for="i in navSuper" :key="i.to" :to="i.to">
             <svg viewBox="0 0 24 24" width="18" height="18"><path :d="i.icone" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -69,8 +74,8 @@ async function sair() { await supabase.auth.signOut(); router.push('/app/entrar'
         <span class="email">{{ store.user?.email }}</span>
         <small v-if="store.papel" class="papel">{{ nomePapel(store.papel) }}</small>
         <span class="linha acoes-rodape"><button class="btn-link btn sair" @click="sair">{{ $t('Sair') }}</button><SeletorIdioma escuro /></span>
-        <a v-if="store.nomeEdicao" class="edicao" :href="SITE_PRECOS" target="_blank" rel="noopener"
-           :title="store.instancia.licenca ? $t('Licença de {v0}', { v0: (store.instancia.licenca.cliente) }) : $t('Licença Elastic 2.0 — conheça os planos')">{{ store.nomeEdicao }}<template v-if="VERSAO"> · v{{ VERSAO }}</template></a>
+        <router-link v-if="store.nomeEdicao" class="edicao" to="/app/novidades"
+           :title="$t('Ver as novidades de cada versão')">{{ store.nomeEdicao }}<template v-if="VERSAO"> · v{{ VERSAO }}</template></router-link>
         <Copyright claro />
       </div>
     </aside>

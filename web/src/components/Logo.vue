@@ -2,7 +2,8 @@
 // Logotipo do Rowstream (produto da DED AI): "hub e raios", o centro que liga os sistemas; o ponto dourado é o
 // destino. O nome do produto, Rowstream, vem em destaque; DED AI (a empresa) fica em cima, menor.
 // tema "claro" (fundo claro) ou "escuro" (fundo escuro); nome=false mostra só o símbolo.
-defineProps({ tema: { type: String, default: 'claro' }, altura: { type: Number, default: 28 }, nome: { type: Boolean, default: true } })
+// edicao: texto pequeno, em minúsculas, embaixo do nome (cloud, community...).
+defineProps({ tema: { type: String, default: 'claro' }, altura: { type: Number, default: 28 }, nome: { type: Boolean, default: true }, edicao: { type: String, default: '' } })
 const C = {
   claro: { cor: '#5B55F0', ouro: '#E0A92E', texto: '#1F2A6B', hub: '#5B55F0' },
   escuro: { cor: '#FFFFFF', ouro: '#E8B84A', texto: '#FFFFFF', hub: '#A9A5FF' },
@@ -24,6 +25,7 @@ const C = {
     <span v-if="nome" class="nome" :aria-label="'Rowstream · DED AI'">
       <small class="ded" :style="{ fontSize: Math.max(8.5, altura * 0.3) + 'px', color: C[tema].texto }">DED AI</small>
       <strong :style="{ fontSize: altura * 0.72 + 'px', color: C[tema].hub }">Rowstream</strong>
+      <small v-if="edicao" class="ed" :style="{ fontSize: Math.max(10, altura * 0.42) + 'px', color: C[tema].texto }">{{ edicao }}</small>
     </span>
   </span>
 </template>
@@ -33,4 +35,5 @@ const C = {
 .nome { display: inline-flex; flex-direction: column; justify-content: center; white-space: nowrap; line-height: 1; }
 .ded { font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .8; margin-bottom: 1px; }
 strong { font-weight: 700; letter-spacing: -0.03em; }
+.ed { font-weight: 500; text-transform: lowercase; opacity: .75; margin-top: 2px; letter-spacing: .01em; }
 </style>

@@ -1,0 +1,91 @@
+[
+  {
+    "versao": "1.4.0",
+    "data": "2026-12-29",
+    "titulo": { "pt": "Community sem limites", "en": "Community without limits", "es": "Community sin límites" },
+    "itens": {
+      "pt": [
+        "A versão Community não limita mais usuários nem conexões: pode ser usada pela empresa inteira, em produção.",
+        "Na instalação própria há uma organização, e o plano e os recursos seguem a licença.",
+        "O logotipo mostra a edição (cloud ou community) e o Rowstream Cloud mostra a versão em uso.",
+        "Nova página de novidades, com o que muda em cada versão.",
+        "O convite de membros ficou alinhado, com a descrição do papel embaixo."
+      ],
+      "en": [
+        "The Community edition no longer limits users or connections: the whole company can use it, in production.",
+        "A self-hosted installation has one organization, and the plan and features follow the license.",
+        "The logo shows the edition (cloud or community), and Rowstream Cloud shows the version in use.",
+        "New release notes page, with what changes in each version.",
+        "The member invite form is aligned, with the role description below it."
+      ],
+      "es": [
+        "La versión Community ya no limita usuarios ni conexiones: toda la empresa puede usarla, en producción.",
+        "La instalación propia tiene una organización, y el plan y los recursos siguen la licencia.",
+        "El logotipo muestra la edición (cloud o community) y Rowstream Cloud muestra la versión en uso.",
+        "Nueva página de novedades, con lo que cambia en cada versión.",
+        "La invitación de miembros quedó alineada, con la descripción del rol debajo."
+      ]
+    }
+  },
+  {
+    "versao": "1.3.3",
+    "ate": "1.3.6",
+    "data": "2026-12-28",
+    "titulo": { "pt": "Agora é Rowstream", "en": "Now it's Rowstream", "es": "Ahora es Rowstream" },
+    "itens": {
+      "pt": [
+        "O DED AI Hub passou a se chamar Rowstream, em rowstream.com.br; a versão online é o Rowstream Cloud.",
+        "As imagens Docker agora são rowstream-web e rowstream-worker.",
+        "O banco usa o schema rowstream; instalações antigas trocam o nome sozinhas na atualização, sem perder dados.",
+        "Aviso de uso diário das instalações: a Community manda só a versão e um identificador aleatório, e HUB_CHECKIN=desligado desliga.",
+        "Termos de uso, privacidade e DPA atualizados."
+      ],
+      "en": [
+        "DED AI Hub is now called Rowstream, at rowstream.com.br; the online version is Rowstream Cloud.",
+        "The Docker images are now rowstream-web and rowstream-worker.",
+        "The database uses the rowstream schema; older installations rename it on update, keeping their data.",
+        "Daily usage notice from installations: Community sends only the version and a random identifier, and HUB_CHECKIN=desligado turns it off.",
+        "Updated terms of use, privacy policy and DPA."
+      ],
+      "es": [
+        "DED AI Hub ahora se llama Rowstream, en rowstream.com.br; la versión en línea es Rowstream Cloud.",
+        "Las imágenes Docker ahora son rowstream-web y rowstream-worker.",
+        "La base usa el schema rowstream; las instalaciones antiguas cambian el nombre solas al actualizar, sin perder datos.",
+        "Aviso de uso diario de las instalaciones: Community envía solo la versión y un identificador aleatorio, y HUB_CHECKIN=desligado lo apaga.",
+        "Términos de uso, privacidad y DPA actualizados."
+      ]
+    }
+  },
+  {
+    "versao": "1.0.0",
+    "ate": "1.3.2",
+    "data": "2026-12-24",
+    "titulo": { "pt": "Primeira versão aberta", "en": "First open version", "es": "Primera versión abierta" },
+    "itens": {
+      "pt": [
+        "Painel com conexões, processos, histórico de execuções e frescor de cada fonte.",
+        "Fontes: bancos, arquivos (CSV, Excel, JSON, Parquet, ZIP), APIs REST e dados públicos do Brasil.",
+        "Dez destinos: lakehouse em Parquet, bancos relacionais e não relacionais.",
+        "Proteção de dados pessoais (LGPD) antes de gravar no destino.",
+        "Diagrama de cada conexão e download dos dados em CSV, Excel ou Parquet.",
+        "Português, espanhol e inglês, e a opção de usar um PostgreSQL próprio."
+      ],
+      "en": [
+        "Dashboard with connections, processes, run history and the freshness of each source.",
+        "Sources: databases, files (CSV, Excel, JSON, Parquet, ZIP), REST APIs and Brazilian public data.",
+        "Ten destinations: a Parquet lakehouse, relational and non-relational databases.",
+        "Personal data protection (LGPD) before writing to the destination.",
+        "A diagram of each connection and data download as CSV, Excel or Parquet.",
+        "Portuguese, Spanish and English, and the option to use your own PostgreSQL."
+      ],
+      "es": [
+        "Panel con conexiones, procesos, historial de ejecuciones y frescura de cada fuente.",
+        "Fuentes: bases de datos, archivos (CSV, Excel, JSON, Parquet, ZIP), APIs REST y datos públicos de Brasil.",
+        "Diez destinos: lakehouse en Parquet, bases relacionales y no relacionales.",
+        "Protección de datos personales (LGPD) antes de escribir en el destino.",
+        "Diagrama de cada conexión y descarga de los datos en CSV, Excel o Parquet.",
+        "Portugués, español e inglés, y la opción de usar un PostgreSQL propio."
+      ]
+    }
+  }
+]

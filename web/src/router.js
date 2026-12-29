@@ -35,6 +35,8 @@ const routes = [
       app('organizacoes', 'Organizacoes', { superAdmin: true }),
       app('auditoria', 'Auditoria'),
       app('licencas', 'Licencas', { superAdmin: true }),
+      app('dono', 'Dono', { superAdmin: true, nuvem: true }),
+      app('novidades', 'Novidades'),
     ],
   },
   { path: '/:p(.*)*', redirect: NUVEM ? '/' : '/app' },
@@ -51,6 +53,7 @@ router.beforeEach(async (to) => {
   if (!store.pronto) await carregarSessao()
   if (!store.user) return { path: '/app/entrar', query: { volta: to.fullPath } }
   if (to.meta.superAdmin && !store.superAdmin) return '/app/conexoes'
+  if (to.meta.nuvem && !store.nuvem) return '/app/painel'
   if (to.path === '/app/construtor' && !store.temConstrutor) return '/app/conexoes'
   if (to.path === '/app/creditos' && store.semCreditos) return '/app/conexoes'
 })

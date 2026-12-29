@@ -10,5 +10,7 @@ export const SUPABASE_ANON_KEY = cfg.anonKey || import.meta.env.VITE_SUPABASE_AN
 // Verificação anti-robô (Cloudflare Turnstile) só na nuvem.
 export const TURNSTILE_SITE_KEY = NUVEM ? (import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAGxabDPqvWLU_ro0').trim() : ''
 export const SITE_PRECOS = 'https://rowstream.com.br/#precos'
-// Versão da imagem da instalação própria (vem do /config.js); vazio na nuvem.
-export const VERSAO = cfg.versao && cfg.versao !== 'dev' ? cfg.versao : ''
+// Versão em uso: na instalação própria, a da imagem (vem do /config.js); na nuvem, a última de
+// src/releases.json, que o deploy publica junto.
+import RELEASES from './releases.json'
+export const VERSAO = cfg.versao && cfg.versao !== 'dev' ? cfg.versao : (NUVEM ? RELEASES[0].versao : '')

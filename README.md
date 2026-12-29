@@ -172,7 +172,8 @@ cd web && npm ci && VITE_EDICAO=propria npm run dev           # painel
 docker compose build                                          # imagens locais
 ```
 
-Contribuições são bem-vindas: abra uma issue antes de mudanças grandes.
+Cada versão nova ganha uma entrada no topo de `web/src/releases.json` (em português, espanhol e inglês):
+é o que aparece na página Novidades do painel. Contribuições são bem-vindas: abra uma issue antes de mudanças grandes.
 
 ## Suporte
 

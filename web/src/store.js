@@ -34,6 +34,8 @@ export const store = reactive({
   get semCreditos() { return !!this.recurso('sem_creditos') },
   get papeisAvancados() { return !!this.recurso('papeis_avancados') },
   get nuvem() { return this.instancia.edicao === 'cloud' },
+  // Organizações que a instalação permite: sem limite na nuvem; na própria, o da licença (Community: 1).
+  get limiteOrgs() { return this.nuvem ? null : Number(this.instancia.licenca?.organizacoes) || 1 },
   get temConstrutor() { return this.superAdmin && (this.nuvem || !!this.instancia.licenca?.recursos?.construtor_ia) },
   get nomeEdicao() {
     if (this.nuvem) return 'Cloud'

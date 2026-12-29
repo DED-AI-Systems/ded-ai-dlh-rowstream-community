@@ -147,6 +147,23 @@ create trigger a_instalacao before insert on "rowstream".organizacoes
   for each row execute function "rowstream".org_da_instalacao();
 revoke execute on function "rowstream".org_da_instalacao() from public, anon, authenticated;
 
+-- Na instalação própria, plano, situação e recursos seguem a licença: mudar a organização
+-- (nome, dados da nota) não pode trocar o plano nem liberar recursos pagos.
+create or replace function "rowstream".org_da_instalacao_update() returns trigger
+language plpgsql security definer set search_path = "rowstream", public as $$
+begin
+  if "rowstream".edicao() = 'cloud' then return new; end if;
+  new.plano_id := coalesce("rowstream".licenca()->>'plano', 'community');
+  new.status := 'ativa';
+  new.teste_ate := null;
+  new.recursos := coalesce(old.recursos, '{}') || '{"sem_creditos": true}';
+  return new;
+end $$;
+drop trigger if exists a_instalacao_update on "rowstream".organizacoes;
+create trigger a_instalacao_update before update on "rowstream".organizacoes
+  for each row execute function "rowstream".org_da_instalacao_update();
+revoke execute on function "rowstream".org_da_instalacao_update() from public, anon, authenticated;
+
 -- Fora da nuvem, o processo de cada conexão roda no worker da própria instalação (sem Airflow).
 create or replace function "rowstream".orquestrador_padrao() returns text
 language sql stable security definer set search_path = "rowstream", public as $$

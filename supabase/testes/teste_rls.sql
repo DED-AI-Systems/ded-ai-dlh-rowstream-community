@@ -554,6 +554,22 @@ select (select count(*) = 12 from "rowstream".membros where organizacao_id = '10
 \else
   select 1/0 as community_com_limite;
 \endif
+-- uma organização só, e o plano não muda por fora da licença
+do $$ begin
+  begin
+    insert into "rowstream".organizacoes (nome) values ('Segunda empresa');
+    raise exception 'community aceitou a 2ª organização';
+  exception when check_violation then null;
+  end;
+end $$;
+update "rowstream".organizacoes set plano_id = 'empresa', status = 'teste', recursos = '{"construtor_ia": true}', nome = 'Minha empresa SA'
+ where id = '10000000-0000-0000-0000-0000000000f1';
+select (select plano_id = 'community' and status = 'ativa' and recursos->>'construtor_ia' is null and nome = 'Minha empresa SA'
+          from "rowstream".organizacoes where id = '10000000-0000-0000-0000-0000000000f1') as plano_ok \gset
+\if :plano_ok
+\else
+  select 1/0 as community_trocou_de_plano;
+\endif
 rollback;
 select 'LIMITES COMMUNITY: todos os testes passaram' as resultado;
 
