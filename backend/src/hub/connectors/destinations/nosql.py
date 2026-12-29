@@ -10,7 +10,6 @@ duplica. Sem chave, cada linha vira um documento novo.
 from __future__ import annotations
 
 import json
-import re
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -21,7 +20,9 @@ from hub.rede import checar_host, cliente_http, credenciais_aws, rede_bloqueada
 
 
 def nome(valor: str, limite: int = 120) -> str:
-    return re.sub(r"[^a-z0-9_]+", "_", valor.lower()).strip("_")[:limite] or "dados"
+    from hub.connectors.destinations.sql import nome as nome_sql
+
+    return nome_sql(valor, limite)
 
 
 def _id(linha: dict, pk: list[str]) -> str | None:

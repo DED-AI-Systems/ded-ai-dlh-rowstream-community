@@ -20,7 +20,7 @@ from hub.connectors.base import (
     WriteContext,
     WriteResult,
 )
-from hub.rede import checar_host
+from hub.rede import checar_host, isolado
 
 PG_TYPES = {
     "boolean": "boolean",
@@ -34,12 +34,14 @@ PG_TYPES = {
 
 
 def ident(name: str) -> str:
-    limpo = re.sub(r"[^a-z0-9_]+", "_", name.lower()).strip("_")[:63]
-    if not limpo:  # nome só de símbolos ou acentos: um nome estável no lugar
-        import hashlib
+    import hashlib
 
+    limpo = re.sub(r"[^a-z0-9_]+", "_", name.lower()).strip("_")
+    if not limpo:  # nome só de símbolos ou acentos: um nome estável no lugar
         limpo = "c_" + hashlib.sha1(name.encode()).hexdigest()[:10]
-    return '"' + limpo + '"'
+    elif len(limpo) > 63 and isolado():  # no Cloud, nomes longos levam um código do nome inteiro no fim
+        limpo = limpo[:56].rstrip("_") + "_" + hashlib.sha1(limpo.encode()).hexdigest()[:6]
+    return '"' + limpo[:63] + '"'
 
 
 class _PgWriter(StreamWriter):
@@ -147,7 +149,9 @@ class PostgresDestination(DestinationConnector):
                 f"postgresql+psycopg://{quote_plus(str(c['username']))}:{quote_plus(str(c['password']))}"
                 f"@{c['host']}:{int(c['port'])}/{quote_plus(str(c['database']))}"
             )
-            self._engine = sa.create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 15})
+            self._engine = sa.create_engine(
+                url, pool_pre_ping=True, hide_parameters=True, connect_args={"connect_timeout": 15}
+            )
         return self._engine
 
     def close(self) -> None:

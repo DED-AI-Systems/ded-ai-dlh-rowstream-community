@@ -24,13 +24,20 @@ from hub.connectors.base import (
     WriteResult,
     arrow_type_name,
 )
-from hub.rede import caminho_escrita, checar_host
+from hub.rede import caminho_escrita, checar_host, isolado
 
 LOTE = 2_000  # linhas por insert (executemany)
 
 
 def nome(valor: str, limite: int = 60) -> str:
-    return re.sub(r"[^a-z0-9_]+", "_", valor.lower()).strip("_")[:limite] or "dados"
+    limpo = re.sub(r"[^a-z0-9_]+", "_", valor.lower()).strip("_") or "dados"
+    if len(limpo) <= limite or not isolado():  # instalação própria: o corte de sempre (não renomeia nada)
+        return limpo[:limite]
+    # No Cloud os nomes levam o id da organização e ficam longos: cortar às cegas faria nomes
+    # diferentes virarem o mesmo, então o fim leva um código do nome inteiro.
+    import hashlib
+
+    return limpo[: limite - 7].rstrip("_") + "_" + hashlib.sha1(limpo.encode()).hexdigest()[:6]
 
 
 def tipo_sql(t: pa.DataType, dialeto: str) -> sa.types.TypeEngine:
@@ -159,7 +166,9 @@ class SqlDestination(DestinationConnector):
         if not hasattr(self, "_engine"):
             if self.config.get("host"):
                 checar_host(str(self.config["host"]), int(self.config.get("port") or self.porta or 0) or None)
-            self._engine = sa.create_engine(self.url(), pool_pre_ping=True, connect_args=dict(self.args_conexao))
+            self._engine = sa.create_engine(
+                self.url(), pool_pre_ping=True, hide_parameters=True, connect_args=dict(self.args_conexao)
+            )
         return self._engine
 
     def close(self) -> None:

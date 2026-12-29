@@ -139,6 +139,12 @@ Perdeu o `banco-externo.sql`? `./configurar.sh --script-banco` gera de novo a pa
 tem senhas: guarde como o `.env` e não publique (ele já está no `.gitignore`). Use conexão direta ou
 pooler em modo *session*: em modo *transaction* a API do painel não recebe os avisos de mudança.
 
+## Segurança
+
+O que o Rowstream protege e o que fica por conta de quem instala (isolamento entre organizações, rede
+interna, arquivos locais, entrega "pelo menos uma vez", vários workers): [docs/seguranca.md](docs/seguranca.md).
+Para várias empresas no mesmo servidor, use `HUB_ISOLAMENTO=organizacao` e um firewall de saída.
+
 ## Backup
 
 Com o banco que vem junto, tudo que importa está no volume do banco (com banco próprio, use o backup

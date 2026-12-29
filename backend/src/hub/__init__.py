@@ -1,3 +1,3 @@
 """Rowstream: plataforma de integrações de dados da DED AI Systems (rowstream.com.br)."""
 
-__version__ = "1.6.0"  # igual a web/src/releases.json (o teste test_versao confere)
+__version__ = "1.7.0"  # igual a web/src/releases.json (o teste test_versao confere)

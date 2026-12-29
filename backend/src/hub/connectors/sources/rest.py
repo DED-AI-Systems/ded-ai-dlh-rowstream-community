@@ -212,13 +212,29 @@ class DeclarativeRestSource(SourceConnector):
                 params[auth["name"]] = auth.get("value", "")
             else:
                 headers[auth["name"]] = str(auth.get("value", ""))
+        base = str(render(d["base_url"], self.ctx)).rstrip("/")
+        origem = httpx.URL(base)
+        sensiveis = {"authorization", *(k.lower() for k in headers if k.lower() not in ("user-agent", "accept"))}
+
+        def so_na_origem(req: httpx.Request) -> None:
+            """Próxima página ou redirecionamento para outro endereço: vai sem as credenciais
+            (cabeçalhos de login, api key na URL). Elas só seguem para o endereço da API."""
+            if (req.url.scheme, req.url.host, req.url.port) == (origem.scheme, origem.host, origem.port):
+                return
+            for k in list(req.headers):
+                if k.lower() in sensiveis:
+                    del req.headers[k]
+            if params:
+                req.url = req.url.copy_remove_param(*params)
+
         return cliente_http(
-            base_url=str(render(d["base_url"], self.ctx)).rstrip("/"),
+            base_url=base,
             headers=headers,
             params=params,
             auth=basic,
             timeout=httpx.Timeout(60, connect=15),
             follow_redirects=True,
+            event_hooks={"request": [so_na_origem]},
         )
 
     def _request(self, client: httpx.Client, stream: dict, params: dict, body: Any) -> Any:

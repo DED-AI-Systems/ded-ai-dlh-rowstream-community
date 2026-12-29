@@ -109,7 +109,13 @@ def apply(
 ) -> tuple[pa.Table, dict[str, str]]:
     """Aplica a política e devolve (tabela, {coluna: política aplicada})."""
     applied: dict[str, str] = {}
-    for name, kind in detected.items():
+    # A detecção é uma sugestão: uma coluna que ela não reconheceu, mas que tem exceção (mask, hash
+    # ou drop) para ela, também é tratada. É assim que o cliente classifica colunas à mão.
+    alvos = dict(detected)
+    for name in table.column_names:
+        if name not in alvos and (overrides.get(f"{stream}.{name}") or overrides.get(name)) in ("mask", "hash", "drop"):
+            alvos[name] = "manual"
+    for name, kind in alvos.items():
         if name not in table.column_names:
             continue
         rule = overrides.get(f"{stream}.{name}") or overrides.get(name) or policy

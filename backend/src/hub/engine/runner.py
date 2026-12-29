@@ -98,6 +98,24 @@ def slug_da_conexao(session: Session, conn: Conexao) -> str:
     return base
 
 
+def nomes_fisicos(conn: Conexao, conn_slug: str) -> tuple[str, str]:
+    """(cliente, conexão) como aparecem nos destinos.
+
+    Com o isolamento por organização (Rowstream Cloud), os dois levam um código do id da
+    organização: duas organizações que gravam no mesmo banco, bucket ou cluster nunca dividem uma
+    tabela, coleção, índice, pasta ou tabela do Glue, mesmo com nomes iguais. Sem isolamento
+    (instalação própria, uma empresa), os nomes ficam como sempre foram, sem mudar o que já existe.
+    """
+    from hub.rede import isolado
+
+    cliente = slug(conn.organizacao.nome)
+    if not isolado():
+        return cliente, conn_slug
+    # Código de 12 caracteres tirado do id inteiro (não só do começo, que pode se repetir).
+    org = hashlib.sha256(str(conn.organizacao_id).encode()).hexdigest()[:12]
+    return f"{cliente[:40]}_{org}", f"o{org}_{conn_slug}"
+
+
 def lote(conn: Conexao, stream: str, estado: dict) -> str:
     """Código da janela lida: o mesmo stream a partir do mesmo estado dá o mesmo código."""
     chave = f"{conn.id}|{stream}|{json.dumps(estado, sort_keys=True, default=str)}"
@@ -154,7 +172,7 @@ def _run_execution(session: Session, execucao: Execucao) -> Execucao:
             raise ConnectorError("A conexão não tem streams selecionados.")
         dt = now().date().isoformat()
         salt = org_salt(conn)
-        conn_slug = slug_da_conexao(session, conn)
+        client_slug, conn_slug = nomes_fisicos(conn, slug_da_conexao(session, conn))
         log.info(
             "conexão %s: %s → %s, %d streams", conn.nome, conn.fonte.conector, conn.destino.conector, len(selected)
         )
@@ -206,7 +224,7 @@ def _run_execution(session: Session, execucao: Execucao) -> Execucao:
                     if writer is None:
                         ctx = WriteContext(
                             client_id=str(conn.organizacao_id),
-                            client_slug=slug(conn.organizacao.nome),
+                            client_slug=client_slug,
                             connection_id=str(conn.id),
                             connection_slug=conn_slug,
                             stream=spec.name,
@@ -216,7 +234,7 @@ def _run_execution(session: Session, execucao: Execucao) -> Execucao:
                             lote=lote(conn, spec.name, state),
                             dt=dt,
                             source_connector=conn.fonte.conector,
-                            pii_columns={k: v for k, v in detected.items() if applied.get(k) != "drop"},
+                            pii_columns={k: detected.get(k, "manual") for k, p in applied.items() if p != "drop"},
                             pii_policy=applied,
                         )
                         writer = destination.open_stream(ctx, table.schema)
@@ -242,7 +260,7 @@ def _run_execution(session: Session, execucao: Execucao) -> Execucao:
                 "linhas": result.rows if result else 0,
                 "bytes": result.bytes if result else 0,
                 "local": result.location if result else "",
-                "pii": {k: {"tipo": detected[k], "politica": v} for k, v in applied.items()},
+                "pii": {k: {"tipo": detected.get(k, "manual"), "politica": v} for k, v in applied.items()},
                 "estado": new_state,
                 "linhas_lidas": rows_read,
                 "frescor": frescor.resultado(),

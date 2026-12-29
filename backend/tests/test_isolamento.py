@@ -279,3 +279,217 @@ def test_worker_na_edicao_cloud_liga_o_isolamento(db):
 
     garantir_isolamento()  # banco sem 'edicao' = cloud
     assert rede.isolado()
+
+
+# ------------------------------------------------------------------ terceira auditoria
+def test_nomes_fisicos_levam_a_organizacao_no_cloud():
+    from types import SimpleNamespace
+
+    from hub import rede
+    from hub.engine.runner import nomes_fisicos
+
+    a = SimpleNamespace(
+        organizacao_id="aaaaaaaa-1111-0000-0000-000000000000", organizacao=SimpleNamespace(nome="Padaria")
+    )
+    b = SimpleNamespace(
+        organizacao_id="bbbbbbbb-2222-0000-0000-000000000000", organizacao=SimpleNamespace(nome="Padaria!")
+    )
+    assert nomes_fisicos(a, "erp") == nomes_fisicos(b, "erp") == ("padaria", "erp")  # instalação própria: como sempre
+    rede.ativar_isolamento("teste")
+    import hashlib
+
+    ca = hashlib.sha256(a.organizacao_id.encode()).hexdigest()[:12]
+    assert nomes_fisicos(a, "erp") == (f"padaria_{ca}", f"o{ca}_erp")
+    assert nomes_fisicos(a, "erp") != nomes_fisicos(b, "erp")
+
+
+def test_nomes_longos_nao_colidem_no_cloud():
+    from hub import rede
+    from hub.connectors.destinations.postgres import ident
+    from hub.connectors.destinations.sql import nome
+
+    longo = "o0123456789ab_conexao_com_nome_bem_comprido__"
+    assert nome(longo + "pedidos_do_mes", 30) == nome(longo + "pedidos_do_ano", 30)  # o corte de sempre
+    rede.ativar_isolamento("teste")
+    n1, n2 = nome(longo + "pedidos_do_mes", 30), nome(longo + "pedidos_do_ano", 30)
+    assert n1 != n2 and len(n1) <= 30 and len(n2) <= 30
+    i1, i2 = ident("x" * 70 + "_a"), ident("x" * 70 + "_b")
+    assert i1 != i2 and len(i1) <= 65
+
+
+ORG_B = "10000000-0000-0000-0000-0000000000bc"
+
+
+class _FonteFixa:
+    def __init__(self, linhas):
+        self.linhas = linhas
+
+    def read(self, spec, state):
+        from hub.connectors.base import ReadBatch
+
+        yield ReadBatch(pa.table({"id": [r[0] for r in self.linhas], "v": [r[1] for r in self.linhas]}), None)
+
+    def close(self):
+        pass
+
+
+@requires_pg
+def test_duas_organizacoes_no_mesmo_banco_de_destino(db, monkeypatch):
+    """Cloud: A e B apontam para o mesmo PostgreSQL, com conexão e stream de mesmo nome."""
+    import os
+
+    from sqlalchemy import create_engine
+    from sqlalchemy.engine import make_url
+
+    from hub import rede
+    from hub.connectors.destinations import postgres
+    from hub.connectors.registry import publish_catalog
+    from hub.db import session_scope
+    from hub.engine import runner
+    from hub.engine.worker import process_once
+
+    url = make_url(os.environ["HUB_TEST_DATABASE_URL"])
+    monkeypatch.setattr(postgres, "checar_host", lambda *a: None)  # o banco de teste é local
+    rede.ativar_isolamento("teste")
+    with create_engine(url).begin() as conn:  # o schema de destino ("hub") começa vazio
+        conn.execute(text("drop schema if exists hub cascade"))
+    with session_scope() as s:
+        publish_catalog(s)
+    cfg = json.dumps(
+        {
+            "host": url.host,
+            "port": url.port,
+            "database": url.database,
+            "username": url.username,
+            "password": "senha-qualquer",
+        }
+    )
+    conexoes = {}
+    with db.begin() as conn:
+        for org, nome in ((ORG, "Padaria"), (ORG_B, "Padaria")):  # até o nome da organização é igual
+            conn.execute(
+                text("insert into rowstream.organizacoes (id, nome) values (:o, :n)"), {"o": org, "n": nome}
+            )
+            f = conn.execute(
+                text("""insert into rowstream.fontes (organizacao_id, nome, conector, config)
+                        values (:o, 'ERP', 'sqlite', '{}') returning id"""),
+                {"o": org},
+            ).scalar()
+            d = conn.execute(
+                text("""insert into rowstream.destinos (organizacao_id, nome, conector, config)
+                        values (:o, 'Banco', 'postgres_destino', cast(:c as jsonb)) returning id"""),
+                {"o": org, "c": cfg},
+            ).scalar()
+            conexoes[org] = conn.execute(
+                text("""insert into rowstream.conexoes (organizacao_id, nome, fonte_id, destino_id, streams)
+                        values (:o, 'ERP', :f, :d, '[{"name": "pedidos", "selected": true, "sync_mode": "full_refresh"}]')
+                        returning id"""),
+                {"o": org, "f": f, "d": d},
+            ).scalar()
+            # No Cloud o processo padrão vai pelo Airflow; aqui o worker roda direto.
+            conn.execute(
+                text("update rowstream.processos set orquestrador = 'worker' where conexao_id = :c"),
+                {"c": conexoes[org]},
+            )
+    fontes = {ORG: _FonteFixa([(1, 10), (2, 20)]), ORG_B: _FonteFixa([(9, 90)])}
+    monkeypatch.setattr(runner, "build_source", lambda s, f: fontes[str(f.organizacao_id)])
+
+    def rodar(org):
+        with db.begin() as conn:
+            conn.execute(
+                text("insert into rowstream.execucoes (conexao_id, organizacao_id) values (:c, :o)"),
+                {"c": conexoes[org], "o": org},
+            )
+        process_once()
+
+    rodar(ORG)
+    rodar(ORG_B)
+    fontes[ORG] = _FonteFixa([(3, 30)])
+    rodar(ORG)  # novo full refresh de A: B não pode mudar
+    with create_engine(url).connect() as conn:
+        st = conn.execute(text("select status, erro from rowstream.execucoes")).all()
+        assert all(x.status == "ok" for x in st), st
+        tabelas = sorted(
+            r[0]
+            for r in conn.execute(
+                text("select table_name from information_schema.tables where table_name like '%pedidos'")
+            )
+        )
+        assert len(tabelas) == 2
+        dados = {t: sorted(conn.execute(text(f'select id from hub."{t}"')).scalars()) for t in tabelas}
+    assert sorted(dados.values()) == [[3], [9]]
+
+
+@requires_pg
+def test_recuperacao_com_dois_workers_cria_uma_tentativa_so(db, tmp_path):
+    import threading
+
+    from hub.engine import worker
+
+    [c] = _base(db, tmp_path)
+    with db.begin() as conn:
+        conn.execute(
+            text("""insert into rowstream.execucoes (conexao_id, organizacao_id, status, iniciada_em, batimento_em)
+                    values (:c, :o, 'executando', now() - interval '1 hour', now() - interval '30 minutes')"""),
+            {"c": c, "o": ORG},
+        )
+    largada = threading.Barrier(2)
+    erros = []
+
+    def recuperar():
+        try:
+            largada.wait()
+            worker.recover_stale()
+        except Exception as exc:  # noqa: BLE001
+            erros.append(exc)
+
+    ts = [threading.Thread(target=recuperar) for _ in range(2)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    assert not erros
+    with db.connect() as conn:
+        linhas = conn.execute(
+            text("select status, gatilho from rowstream.execucoes where conexao_id = :c"), {"c": c}
+        ).all()
+    assert sorted(tuple(x) for x in linhas) == [("falhou", "manual"), ("pendente", "nova_tentativa")]
+
+
+@requires_pg
+def test_claim_grava_inicio_e_sinal_de_vida(db, tmp_path):
+    from hub.engine import worker
+    from hub.models import Execucao
+
+    worker._tem_batimento = None
+    [c] = _base(db, tmp_path)
+    with db.begin() as conn:
+        conn.execute(
+            text("insert into rowstream.execucoes (conexao_id, organizacao_id) values (:c, :o)"),
+            {"c": c, "o": ORG},
+        )
+    eid = worker._claim(Execucao)  # o worker "cai" aqui, antes de o runner começar
+    with db.begin() as conn:
+        st, ini, bat = conn.execute(
+            text("select status, iniciada_em, batimento_em from rowstream.execucoes where id = :i"), {"i": eid}
+        ).one()
+        assert st == "executando" and ini is not None and bat is not None
+        conn.execute(
+            text("update rowstream.execucoes set batimento_em = now() - interval '15 minutes' where id = :i"),
+            {"i": eid},
+        )
+    worker.recover_stale()
+    with db.connect() as conn:
+        assert (
+            conn.execute(text("select status from rowstream.execucoes where id = :i"), {"i": eid}).scalar()
+            == "falhou"
+        )
+
+
+def test_erros_de_banco_sem_os_valores_das_linhas(tmp_path, monkeypatch):
+    from hub.connectors.destinations.sql import SqliteDestination
+    from hub.connectors.sources.sql import SqliteSource
+
+    monkeypatch.setenv("HUB_PASTA_ARQUIVOS", str(tmp_path))
+    assert SqliteDestination({"path": "a.sqlite"}).engine().hide_parameters
+    assert SqliteSource({"path": str(tmp_path / "b.sqlite")}).engine().hide_parameters

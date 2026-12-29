@@ -141,7 +141,12 @@ class SqlSource(SourceConnector):
             if self.config.get("host"):
                 checar_host(str(self.config["host"]), int(self.config.get("port") or 0) or None)
             self._engine = sa.create_engine(
-                self.url(), connect_args=self.connect_args(), pool_pre_ping=True, pool_size=1, max_overflow=0
+                self.url(),
+                connect_args=self.connect_args(),
+                pool_pre_ping=True,
+                pool_size=1,
+                max_overflow=0,
+                hide_parameters=True,  # erros sem os valores das linhas (dados do cliente) no log
             )
         return self._engine
 

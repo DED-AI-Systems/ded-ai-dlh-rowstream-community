@@ -141,3 +141,28 @@ def test_zip_com_limites(monkeypatch):
     monkeypatch.setattr(files, "ZIP_MAX_GB", 0.000001)
     with pytest.raises(ConnectorError, match="GB"):
         files._checar_zip([_info("a.csv", 10_000, 9_000)])
+
+
+def test_credenciais_so_vao_para_o_endereco_da_api(monkeypatch):
+    from hub import rede
+    from hub.connectors.sources import rest
+    from hub.connectors.sources.rest import DeclarativeRestSource
+
+    definicao = {
+        "base_url": "https://api.empresa.com.br",
+        "auth": {"type": "api_key", "name": "X-API-Key", "value": "segredo"},
+        "streams": [{"name": "pedidos", "path": "/v1/pedidos"}],
+    }
+    src = DeclarativeRestSource.from_definition("t", definicao)({})
+    vistos = []
+
+    def responder(req):
+        vistos.append((req.url.host, req.headers.get("x-api-key")))
+        return httpx.Response(200, json=[])
+
+    transporte = httpx.MockTransport(responder)
+    monkeypatch.setattr(rest, "cliente_http", lambda **kw: rede.cliente_http(transport=transporte, **kw))
+    cliente = src.client()
+    cliente.get("/v1/pedidos")
+    cliente.get("https://outro-endereco.com/pagina2")  # "próxima página" apontando para fora
+    assert vistos == [("api.empresa.com.br", "segredo"), ("outro-endereco.com", None)]

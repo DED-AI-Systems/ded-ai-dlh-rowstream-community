@@ -143,6 +143,20 @@ def _nome_arquivo(conexao: str, stream: str, quando, formato: str) -> str:
     return f"{base}_{local:%Y-%m-%d_%H%M}.{formato}"
 
 
+def _celula(ws, v):
+    """Valor de uma célula do Excel. Texto que começa com = viraria fórmula no openpyxl (um dado como
+    =HYPERLINK(...) executaria ao abrir): fica gravado como texto."""
+    if isinstance(v, (dict, list)):
+        v = str(v)
+    if isinstance(v, str) and v[:1] in ("=", "+", "-", "@"):
+        from openpyxl.cell import WriteOnlyCell
+
+        c = WriteOnlyCell(ws, value=v)
+        c.data_type = "s"
+        return c
+    return v
+
+
 def _converter(partes: list[Path], formato: str, arquivo: Path) -> int:
     """Grava os Parquet da execução em `arquivo`, no formato pedido, lote a lote. Devolve os bytes."""
     schema = _schema(partes)
@@ -165,7 +179,7 @@ def _converter(partes: list[Path], formato: str, arquivo: Path) -> int:
         ws.append(schema.names)
         for t in _lotes(partes, schema):
             for linha in zip(*(c.to_pylist() for c in t.columns), strict=False):
-                ws.append([v if not isinstance(v, (dict, list)) else str(v) for v in linha])
+                ws.append([_celula(ws, v) for v in linha])
         wb.save(arquivo)
     return arquivo.stat().st_size
 

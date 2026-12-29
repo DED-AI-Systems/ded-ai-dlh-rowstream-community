@@ -14,8 +14,7 @@ import time
 from datetime import datetime, timedelta
 
 from croniter import croniter
-from sqlalchemy import and_, or_, select
-from sqlalchemy.exc import ProgrammingError
+from sqlalchemy import and_, func, or_, select, text
 
 from hub.config import settings
 from hub.connectors.registry import publish_catalog
@@ -74,6 +73,25 @@ def schedule_due() -> int:
     return created
 
 
+_tem_batimento: bool | None = None
+
+
+def tem_batimento() -> bool:
+    """O banco já tem execucoes.batimento_em (schema_tentativas.sql)? Consultado uma vez."""
+    global _tem_batimento
+    if _tem_batimento is None:
+        with session_scope() as s:
+            _tem_batimento = bool(
+                s.execute(
+                    text(
+                        "select 1 from information_schema.columns where table_schema = 'rowstream' "
+                        "and table_name = 'execucoes' and column_name = 'batimento_em'"
+                    )
+                ).first()
+            )
+    return _tem_batimento
+
+
 def _claim(model, status_field: str = "status"):
     with session_scope() as s:
         order = model.criada_em
@@ -86,25 +104,39 @@ def _claim(model, status_field: str = "status"):
         if item is None:
             return None
         item.status = "executando"
+        if model is Execucao:
+            # Início e sinal de vida já no claim: se o worker cair antes de o runner começar, a
+            # execução não fica presa em "executando" sem data (a recuperação a encontra).
+            item.iniciada_em = now()
+            if tem_batimento():
+                item.batimento_em = now()
         return item.id
 
 
 def recover_stale() -> None:
     agora = now()
-    abandonada = or_(
-        Execucao.batimento_em < agora - SEM_SINAL,
-        and_(Execucao.batimento_em.is_(None), Execucao.iniciada_em < agora - STALE_AFTER),
-    )
-    try:
-        _recuperar(abandonada)
-    except ProgrammingError:  # banco sem a coluna batimento_em (schema_tentativas.sql ainda não aplicado)
+    inicio = func.coalesce(Execucao.iniciada_em, Execucao.criada_em)  # sem data de início: a de criação
+    if not tem_batimento():
         log.warning("sem a coluna execucoes.batimento_em: aplique supabase/schema_tentativas.sql")
-        _recuperar(Execucao.iniciada_em < agora - STALE_AFTER)
+        _recuperar(inicio < agora - STALE_AFTER)
+        return
+    _recuperar(
+        or_(
+            Execucao.batimento_em < agora - SEM_SINAL,
+            and_(Execucao.batimento_em.is_(None), inicio < agora - STALE_AFTER),
+        )
+    )
 
 
 def _recuperar(abandonada) -> None:
     with session_scope() as s:
-        q = select(Execucao).where(Execucao.status == "executando", Execucao.orquestrador == "worker", abandonada)
+        # FOR UPDATE SKIP LOCKED: com vários workers recuperando ao mesmo tempo, cada execução
+        # abandonada é tratada por um só (que a marca como falha e cria uma única nova tentativa).
+        q = (
+            select(Execucao)
+            .where(Execucao.status == "executando", Execucao.orquestrador == "worker", abandonada)
+            .with_for_update(skip_locked=True)
+        )
         for e in s.scalars(q):
             e.status, e.erro, e.finalizada_em = "falhou", "worker interrompido (tempo esgotado)", now()
             nova = tentativas.agendar(e, TimeoutError("worker interrompido"), now())
@@ -114,8 +146,6 @@ def _recuperar(abandonada) -> None:
 
 def garantir_isolamento() -> None:
     """Na edição cloud (várias organizações no mesmo worker), liga o isolamento mesmo sem a variável."""
-    from sqlalchemy import text
-
     from hub.rede import ativar_isolamento
 
     with session_scope() as s:

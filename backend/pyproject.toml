@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ded-ai-dlh-hub"
-version = "1.6.0"
+version = "1.7.0"
 description = "Rowstream (rowstream.com.br): worker de sincronização (o painel e o banco ficam no Supabase)"
 requires-python = ">=3.14"
 dependencies = [
@@ -17,6 +17,7 @@ dependencies = [
     "pyyaml>=6",
     "croniter>=8",
     "openpyxl>=3.1",
+    "defusedxml>=0.7",  # o openpyxl usa sozinho: planilha com XML malicioso (bomba de entidades) é recusada
     "anthropic>=2.24",
     "cryptography>=46",
     "pymongo>=4.10",

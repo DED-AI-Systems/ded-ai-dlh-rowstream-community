@@ -16,7 +16,7 @@ const emit = defineEmits(['update:politica', 'update:excecoes'])
       <textarea :value="Object.entries(excecoes || {}).map(([c, p]) => `${c}=${p}`).join('\n')" :disabled="somenteLeitura"
         placeholder="vendas.clientes.email=keep&#10;vendas.clientes.cpf=drop"
         @change="emit('update:excecoes', Object.fromEntries($event.target.value.split('\n').map(l => l.split('=').map(x => x.trim())).filter(([c, p]) => c && POLITICAS[p])))" />
-      <small>{{ $t('Uma por linha: stream.coluna=keep|mask|hash|drop') }}</small>
+      <small>{{ $t('Uma por linha: stream.coluna=keep|mask|hash|drop. Vale também para colunas que a detecção não reconheceu.') }}</small>
     </label>
   </div>
 </template>

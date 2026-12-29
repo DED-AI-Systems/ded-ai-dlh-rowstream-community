@@ -70,3 +70,13 @@ def test_publicar_em_pasta(tmp_path, monkeypatch):
     url = downloads._publicar("org", "t1", "a.csv", arquivo, "csv")
     token = url.split("/baixar/")[1].split("/")[0]
     assert url.startswith("http://hub:8080/baixar/") and (tmp_path / "pub" / token / "a.csv").read_bytes() == b"x"
+
+
+def test_excel_nao_vira_formula(tmp_path):
+    p = tmp_path / "dt=1"
+    p.mkdir()
+    perigo = '=HYPERLINK("http://exemplo.com","clique")'
+    pq.write_table(pa.table({"nota": [perigo, "-10", "texto"]}), p / "part-r-00000.parquet")
+    downloads._converter(sorted(p.glob("*.parquet")), "xlsx", tmp_path / "a.xlsx")
+    ws = load_workbook(tmp_path / "a.xlsx")["dados"]
+    assert [(c.value, c.data_type) for c in ws["A"][1:]] == [(perigo, "s"), ("-10", "s"), ("texto", "s")]

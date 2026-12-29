@@ -9,6 +9,8 @@ server {
   add_header X-Content-Type-Options nosniff always;
   add_header Referrer-Policy strict-origin-when-cross-origin always;
   add_header X-Frame-Options SAMEORIGIN always;
+  # Atenção: um add_header dentro de um location apaga os de cima. Por isso os locations com
+  # add_header próprio repetem os três cabeçalhos de segurança.
 
   # DNS do Docker na hora do pedido: o painel sobe mesmo antes do login e da API.
   resolver 127.0.0.11 valid=10s ipv6=off;
@@ -34,9 +36,19 @@ server {
     alias /dados/_downloads/;
     add_header Content-Disposition attachment;
     add_header Cache-Control "no-store";
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header X-Frame-Options SAMEORIGIN always;
     autoindex off;
   }
-  location = /config.js { add_header Cache-Control "no-store"; }
-  location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; try_files $uri =404; }
+  location = /config.js {
+    add_header Cache-Control "no-store";
+    add_header X-Content-Type-Options nosniff always;
+  }
+  location /assets/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    add_header X-Content-Type-Options nosniff always;
+    try_files $uri =404;
+  }
   location / { try_files $uri $uri/ /index.html; }
 }

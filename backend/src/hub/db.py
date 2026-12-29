@@ -21,7 +21,9 @@ class Base(DeclarativeBase):
 @lru_cache
 def engine() -> Engine:
     # prepare_threshold=None: compatível com o pooler do Supabase em modo transação.
-    return create_engine(settings().database_url, pool_pre_ping=True, connect_args={"prepare_threshold": None})
+    return create_engine(
+        settings().database_url, pool_pre_ping=True, hide_parameters=True, connect_args={"prepare_threshold": None}
+    )
 
 
 @lru_cache

@@ -165,6 +165,10 @@ def test_pii_detect_and_policies():
     assert hashed["nome_cliente"].to_pylist()[0] == "Ana Maria Souza"
     assert len(hashed["documento"].to_pylist()[0]) == 64
     assert applied["documento"] == "mask"
+    # Coluna que a detecção não reconheceu, classificada à mão nas exceções.
+    manual, aplicado = pii.apply(t, found, "mask", {"s.valor": "hash"}, b"sal", "s")
+    assert aplicado["valor"] == "hash" and len(manual["valor"].to_pylist()[0]) == 64
+    assert pii.apply(t, found, "mask", {"valor": "keep"}, b"sal", "s")[1].get("valor") is None
 
 
 def test_catalogo_sql_cobre_todos_os_conectores():
