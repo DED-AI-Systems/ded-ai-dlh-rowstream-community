@@ -14,7 +14,7 @@ const COMANDO = 'git clone https://github.com/DED-AI-Systems/ded-ai-dlh-rowstrea
 
 const PLANOS = [
   {
-    id: 'community', nome: 'Community', mensal: 0, anual: 0, selo: $t('Código aberto'),
+    id: 'community', nome: 'Community', mensal: 0, anual: 0, selo: $t('Código-fonte público'),
     resumo: $t('Grátis para sempre, na sua máquina.'),
     creditos: $t('Sem cobrança por execução'), conexoes: $t('Usuários e conexões sem limite'),
     itens: [$t('Painel completo, igual ao da nuvem'), $t('Todos os conectores do catálogo'), $t('Proteção de dados pessoais (LGPD)'),

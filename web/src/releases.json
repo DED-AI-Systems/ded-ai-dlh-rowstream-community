@@ -1,5 +1,37 @@
 [
   {
+    "versao": "1.5.0",
+    "data": "2026-12-29",
+    "titulo": {
+      "pt": "Execuções que se recuperam sozinhas",
+      "en": "Runs that recover on their own",
+      "es": "Ejecuciones que se recuperan solas"
+    },
+    "itens": {
+      "pt": [
+        "Falha passageira (rede, banco ou API fora do ar, tempo esgotado) agora tenta de novo sozinha: até 3 tentativas, com espera de cerca de 1 e 4 minutos. Erro de configuração, como senha errada, não repete.",
+        "Execução interrompida por queda do worker volta para a fila como nova tentativa.",
+        "Testes automáticos de falha: queda da fonte, erro de configuração, worker interrompido e reprocessamento da mesma janela sem duplicar no destino (com chave primária).",
+        "As imagens saem com lista de pacotes (SBOM), proveniência do build e verificação de vulnerabilidades.",
+        "Textos mais precisos: código-fonte público (licença ELv2) e pseudonimização dos dados pessoais."
+      ],
+      "en": [
+        "A transient failure (network, database or API down, timeout) now retries on its own: up to 3 attempts, waiting about 1 and 4 minutes. A configuration error, such as a wrong password, does not retry.",
+        "A run interrupted by a worker crash goes back to the queue as a new attempt.",
+        "Automated failure tests: source outage, configuration error, interrupted worker and reprocessing the same window without duplicating in the destination (with a primary key).",
+        "Images now ship with a package list (SBOM), build provenance and a vulnerability scan.",
+        "More precise wording: source available (ELv2 license) and pseudonymization of personal data."
+      ],
+      "es": [
+        "Una falla pasajera (red, base o API caída, tiempo agotado) ahora reintenta sola: hasta 3 intentos, con esperas de cerca de 1 y 4 minutos. Un error de configuración, como contraseña incorrecta, no se repite.",
+        "Una ejecución interrumpida por caída del worker vuelve a la cola como nuevo intento.",
+        "Pruebas automáticas de falla: caída de la fuente, error de configuración, worker interrumpido y reprocesar la misma ventana sin duplicar en el destino (con clave primaria).",
+        "Las imágenes salen con lista de paquetes (SBOM), procedencia del build y verificación de vulnerabilidades.",
+        "Textos más precisos: código fuente público (licencia ELv2) y seudonimización de los datos personales."
+      ]
+    }
+  },
+  {
     "versao": "1.4.1",
     "data": "2026-12-29",
     "titulo": {

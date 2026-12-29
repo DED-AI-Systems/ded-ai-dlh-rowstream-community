@@ -142,7 +142,7 @@ onUnmounted(() => clearInterval(timer))
                 <tr class="clicavel" :class="{ sel: execAberta === e.id }" @click="abrirExec(e.id)">
                   <td>{{ fmt.data(e.criada_em) }}</td>
                   <td><StatusExecucao :execucao="e" /></td>
-                  <td class="muted">{{ { manual: $t('Rodar agora'), agenda: $t('Agenda'), api: 'API' }[e.gatilho] || e.gatilho }}</td>
+                  <td class="muted">{{ { manual: $t('Rodar agora'), agenda: $t('Agenda'), api: 'API', nova_tentativa: $t('Nova tentativa {n}', { n: e.tentativa }) }[e.gatilho] || e.gatilho }}</td>
                   <td class="muted">{{ fmt.duracao(e.iniciada_em, e.finalizada_em) }}</td>
                   <td>{{ fmt.num(e.linhas) }}</td>
                   <td v-if="comCreditos" class="muted">{{ Number(e.custo_creditos) ? (['falhou', 'cancelada'].includes(e.status) ? 'estornado' : fmt.num(e.custo_creditos)) : '—' }}</td>

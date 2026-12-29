@@ -165,7 +165,7 @@ function trocarAba(a) { aba.value = a; router.replace({ query: { aba: a } }) }
               <td>{{ fmt.duracao(e.iniciada_em, e.finalizada_em) }}</td>
               <td>{{ fmt.num(e.linhas) }}</td>
               <td>{{ fmt.bytes(e.bytes) }}</td>
-              <td class="muted">{{ { manual: $t('Manual'), agenda: $t('Agendada'), api: 'API' }[e.gatilho] }}</td>
+              <td class="muted">{{ { manual: $t('Manual'), agenda: $t('Agendada'), api: 'API', nova_tentativa: $t('Nova tentativa {n}', { n: e.tentativa }) }[e.gatilho] }}</td>
             </tr>
             <tr v-if="aberta === e.id"><td colspan="6" class="log-cel">
               <ErroExecucao :erro="e.erro" :fechavel="false" />

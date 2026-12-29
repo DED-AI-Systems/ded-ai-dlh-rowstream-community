@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ded-ai-dlh-hub"
-version = "0.1.0"
+version = "1.5.0"
 description = "Rowstream (rowstream.com.br): worker de sincronização (o painel e o banco ficam no Supabase)"
 requires-python = ">=3.14"
 dependencies = [

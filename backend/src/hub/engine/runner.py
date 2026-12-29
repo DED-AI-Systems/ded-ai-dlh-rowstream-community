@@ -17,10 +17,11 @@ from hub.config import settings
 from hub.connectors.base import ConnectorError, StreamSpec, WriteContext
 from hub.connectors.registry import destination_class, source_class
 from hub.crypto import read_secret
+from hub.engine import tentativas
 from hub.engine.frescor import Frescor
 from hub.governance import pii
 from hub.models import Conexao, Destino, EstadoStream, Execucao, Fonte
-from hub.timeutil import now
+from hub.timeutil import now, tz
 
 log = logging.getLogger("hub.engine")
 
@@ -190,6 +191,15 @@ def run_execution(session: Session, execucao: Execucao) -> Execucao:
         log.error("falhou: %s", execucao.erro)
         if not isinstance(exc, ConnectorError):
             log.error(traceback.format_exc(limit=5))
+        nova = tentativas.agendar(execucao, exc, now())
+        if nova is not None:
+            session.add(nova)
+            log.info(
+                "falha passageira: nova tentativa (%d de %d) às %s",
+                nova.tentativa,
+                tentativas.MAX_TENTATIVAS,
+                nova.executar_apos.astimezone(tz()).strftime("%H:%M"),
+            )
     finally:
         if source is not None:
             source.close()

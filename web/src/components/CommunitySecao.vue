@@ -1,5 +1,5 @@
 <script setup>
-// Seção da edição Community (código aberto) na landing do Rowstream.
+// Seção da edição Community (código-fonte público, ELv2) na landing do Rowstream.
 import { ref } from 'vue'
 import { t as $t } from '../i18n.js'
 
@@ -30,7 +30,7 @@ async function copiar(i, t) {
     <div class="conteiner">
       <div class="topo-c">
         <div>
-          <span class="etq">{{ $t('Código aberto · licença Elastic 2.0') }}</span>
+          <span class="etq">{{ $t('Código-fonte público · licença Elastic 2.0') }}</span>
           <h2>{{ $t('Comece grátis com o') }} <em>{{ $t('Community') }}</em>{{ $t(', no seu servidor') }}</h2>
           <p class="sub">{{ $t('A edição aberta do Rowstream tem o núcleo completo para uma empresa: as mesmas integrações, o mesmo painel e a mesma proteção de dados pessoais. Instala em 5 minutos numa máquina pequena da AWS, sem cartão e sem falar com ninguém.') }}</p>
           <div class="ctas-c">

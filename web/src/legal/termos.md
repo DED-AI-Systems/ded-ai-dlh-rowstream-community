@@ -10,7 +10,7 @@ Estes Termos regem o uso do **Rowstream**, plataforma de integração de dados o
 
 O Rowstream lê dados de sistemas do Cliente (bancos de dados, arquivos, APIs, ERPs, CRMs e dados públicos), aplica a política de proteção de dados pessoais escolhida pelo Cliente e grava o resultado no destino indicado por ele (lakehouse da DED AI, nuvem do Cliente ou banco de dados do Cliente), no horário configurado.
 
-Estes Termos tratam do Rowstream Cloud, a versão do Rowstream oferecida online pela DED AI. A edição **Community** (código aberto) é regida pela Elastic License 2.0 e pelo termo de uso publicado no repositório público. A instalação própria com licença Premium ou Enterprise é regida pelo contrato específico assinado entre as partes, que prevalece sobre estes Termos no que conflitar. Toda instalação própria envia ao Rowstream Cloud um aviso de uso (check-in) sem dados do Cliente, descrito na Política de Privacidade.
+Estes Termos tratam do Rowstream Cloud, a versão do Rowstream oferecida online pela DED AI. A edição **Community** (código-fonte público) é regida pela Elastic License 2.0 e pelo termo de uso publicado no repositório público. A instalação própria com licença Premium ou Enterprise é regida pelo contrato específico assinado entre as partes, que prevalece sobre estes Termos no que conflitar. Toda instalação própria envia ao Rowstream Cloud um aviso de uso (check-in) sem dados do Cliente, descrito na Política de Privacidade.
 
 ## 2. Conta e acesso
 

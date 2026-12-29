@@ -7,7 +7,7 @@ import Logo from '../components/Logo.vue'
 import ConectorIcone from '../components/ConectorIcone.vue'
 import DedAiMarca from '../components/DedAiMarca.vue'
 // Página de vendas do rowstream.com.br: hero com o produto, fatos, capacidades, conectores, implantação,
-// demonstração, open source, preços, dúvidas e rodapé. Números e listas vêm do catálogo real.
+// demonstração, Community, preços, dúvidas e rodapé. Números e listas vêm do catálogo real.
 import { computed, onMounted, ref } from 'vue'
 import { t as $t } from '../i18n.js'
 const zap = import.meta.env.VITE_WHATSAPP || '5531983265605'
@@ -31,7 +31,7 @@ const PASSOS = [
 const DIFERENCIAIS = [
   { t: $t('Conector novo em dias'), d: $t('Nossa IA lê a documentação do sistema e escreve a integração. A equipe revisa, testa e publica.') },
   { t: $t('Lakehouse pronto'), d: $t('Dados organizados por data na sua nuvem, no formato que as ferramentas de análise leem direto.') },
-  { t: $t('LGPD de verdade'), d: $t('CPF, e-mail, telefone e nome são detectados e pseudonimizados antes de chegar ao destino.') },
+  { t: $t('Dados pessoais protegidos'), d: $t('CPF, e-mail, telefone e nome são detectados e pseudonimizados antes de chegar ao destino.') },
   { t: $t('Só o que mudou'), d: $t('Sincronização incremental: lê apenas o novo, sem pesar no seu banco.') },
   { t: $t('Na nossa nuvem ou na sua'), d: $t('Use o serviço pronto ou rode o motor dentro da conta da sua empresa.') },
   { t: $t('Tudo registrado'), d: $t('Histórico de cada execução, quantas linhas, quanto tempo e quem alterou o quê.') },
@@ -53,7 +53,7 @@ const DUVIDAS = [
     itens: [
       { p: $t('Como vocês guardam senhas e chaves de acesso?'), r: $t('Num cofre cifrado. Depois de salvas, elas nunca voltam para a tela, nem para quem cadastrou: só o motor de sincronização abre o cofre, na hora de ler os dados. Recomendamos sempre um usuário somente leitura.') },
       { p: $t('A integração pode alterar ou apagar algo no meu sistema?'), r: $t('Não. O Rowstream só lê. Com um usuário somente leitura no banco ou na API, nem por engano existe como gravar no seu sistema.') },
-      { p: $t('Como funciona a proteção de dados pessoais (LGPD)?'), r: $t('Em cada leitura o Rowstream detecta CPF, CNPJ, e-mail, telefone, nome e outros dados pessoais e aplica a política da conexão antes de gravar qualquer coisa: manter, mascarar (***.456.789-**), pseudonimizar (um código que permite cruzar tabelas sem revelar o dado) ou remover a coluna. O dado pessoal original não chega ao destino.') },
+      { p: $t('Como funciona a proteção de dados pessoais (LGPD)?'), r: $t('Em cada leitura o Rowstream detecta CPF, CNPJ, e-mail, telefone, nome e outros dados pessoais e aplica a política da conexão antes de gravar qualquer coisa: manter, mascarar (***.456.789-**), pseudonimizar (um código que permite cruzar tabelas sem revelar o dado) ou remover a coluna. O dado pessoal original não chega ao destino. O Rowstream é uma ferramenta que ajuda a proteger os dados: a conformidade com a LGPD depende também da finalidade, da base legal e dos controles da sua empresa.') },
       { p: $t('Os dados de uma empresa podem aparecer para outra?'), r: $t('Não. Cada organização tem os seus dados, pastas e catálogo separados, e o controle de acesso é feito no próprio banco: mesmo um erro na tela não mostraria dados de outra empresa.') },
       { p: $t('Quem da minha empresa pode ver e mexer em quê?'), r: $t('Há papéis: admin (tudo, inclusive pessoas e créditos), tech lead (cria e opera as integrações e convida o time), desenvolvedor (cria e edita integrações), e QA (vê tudo, inclusive logs, e roda testes sem editar). Toda alteração fica registrada com quem fez e quando.') },
     ],
@@ -152,7 +152,7 @@ const IMPLANTACAO = [
     itens: [$t('Lakehouse DED AI incluído'), $t('Suporte com prazo'), $t('Sem servidor para cuidar')], cta: $t('Começar teste grátis'), para: '/app/criar-conta' },
   { t: $t('Na sua nuvem'), selo: $t('Premium e Enterprise'), d: $t('O Rowstream inteiro roda na conta AWS da sua empresa, com chave de licença. Dados e credenciais nunca saem do seu ambiente.'),
     itens: [$t('Banco PostgreSQL seu ou o que vem junto'), $t('Mesmo painel e mesmos conectores'), $t('Suporte da DED AI e SLA em contrato')], cta: $t('Falar com vendas'), msg: $t('Olá! Quero rodar o Rowstream na nuvem da minha empresa.') },
-  { t: 'Community', selo: $t('Código aberto'), d: $t('O núcleo do Rowstream, grátis, no seu servidor, com um docker compose. Ideal para uma equipe começar e avaliar.'),
+  { t: 'Community', selo: $t('Código-fonte público'), d: $t('O núcleo do Rowstream, grátis, no seu servidor, com um docker compose. Ideal para uma equipe começar e avaliar.'),
     itens: [$t('Usuários e conexões sem limite'), $t('Licença Elastic 2.0'), $t('Sem suporte da DED AI')], cta: $t('Ver no GitHub'), href: REPO },
 ]
 </script>
@@ -171,7 +171,7 @@ const IMPLANTACAO = [
           <a href="#produto">{{ $t('Produto') }}</a>
           <a href="#conectores">{{ $t('Conectores') }}</a>
           <a href="#implantacao">{{ $t('Implantação') }}</a>
-          <a href="#community">{{ $t('Open source') }}</a>
+          <a href="#community">{{ $t('Community') }}</a>
           <a href="#precos">{{ $t('Preços') }}</a>
           <a href="#perguntas">{{ $t('Dúvidas') }}</a>
           <span class="nav-acoes">
@@ -197,7 +197,7 @@ const IMPLANTACAO = [
           <a :href="linkZap($t('Olá! Quero falar com vendas sobre o Rowstream.'))" target="_blank" rel="noopener" class="btn btn-claro grande" @click="contato('hero-vendas')">{{ $t('Falar com vendas') }}</a>
           <a :href="REPO" target="_blank" rel="noopener" class="github" @click="contato('hero-github')">
             <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
-            {{ $t('Código aberto no GitHub') }}
+            {{ $t('Código-fonte no GitHub') }}
           </a>
         </div>
 
@@ -398,7 +398,7 @@ const IMPLANTACAO = [
         </div>
         <div><h4>{{ $t('Produto') }}</h4>
           <a href="#produto">{{ $t('Como funciona') }}</a><a href="#conectores">{{ $t('Conectores') }}</a><a href="#implantacao">{{ $t('Implantação') }}</a><a href="#demo">{{ $t('Demonstração') }}</a><a href="#precos">{{ $t('Preços') }}</a></div>
-        <div><h4>{{ $t('Open source') }}</h4>
+        <div><h4>{{ $t('Community') }}</h4>
           <a :href="REPO" target="_blank" rel="noopener">GitHub</a><a :href="DOCKER" target="_blank" rel="noopener">Docker Hub</a>
           <a :href="REPO + '/blob/main/TERMOS-DE-USO.md'" target="_blank" rel="noopener">{{ $t('Termo de uso') }}</a>
           <a href="https://www.elastic.co/licensing/elastic-license" target="_blank" rel="noopener">{{ $t('Licença Elastic 2.0') }}</a></div>

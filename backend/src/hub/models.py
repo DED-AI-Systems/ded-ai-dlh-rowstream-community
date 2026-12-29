@@ -133,6 +133,8 @@ class Execucao(Base):
     custo_creditos: Mapped[float] = mapped_column(Numeric(12, 2), default=0)
     status: Mapped[str] = mapped_column(String, default="pendente")
     gatilho: Mapped[str] = mapped_column(String, default="manual")
+    tentativa: Mapped[int] = mapped_column(Integer, default=1)
+    executar_apos: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     iniciada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     finalizada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

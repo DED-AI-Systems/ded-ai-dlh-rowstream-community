@@ -14,11 +14,12 @@ import time
 from datetime import datetime, timedelta
 
 from croniter import croniter
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from hub.config import settings
 from hub.connectors.registry import publish_catalog
 from hub.db import session_scope
+from hub.engine import tentativas
 from hub.engine.alertas import entregar_alertas, limpar_antigas
 from hub.engine.checkin import talvez_enviar as checkin
 from hub.engine.runner import run_execution
@@ -75,6 +76,8 @@ def _claim(model, status_field: str = "status"):
         cond = [getattr(model, status_field) == "pendente"]
         if model is Execucao:
             cond.append(Execucao.orquestrador == "worker")  # as do Airflow são disparadas por ele
+            # nova tentativa só depois da espera
+            cond.append(or_(Execucao.executar_apos.is_(None), Execucao.executar_apos <= now()))
         item = s.scalars(select(model).where(*cond).order_by(order).with_for_update(skip_locked=True).limit(1)).first()
         if item is None:
             return None
@@ -90,6 +93,9 @@ def recover_stale() -> None:
         )
         for e in s.scalars(q):
             e.status, e.erro, e.finalizada_em = "falhou", "worker interrompido (tempo esgotado)", now()
+            nova = tentativas.agendar(e, TimeoutError("worker interrompido"), now())
+            if nova is not None:
+                s.add(nova)
 
 
 def process_once() -> bool:
