@@ -115,6 +115,25 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.alvo }}
           cache-to: type=gha,mode=max,scope=${{ matrix.alvo }}
+          # SBOM (lista de pacotes) e proveniência do build publicados junto com a imagem
+          sbom: true
+          provenance: mode=max
+      # Vulnerabilidades conhecidas (CRITICAL e HIGH) na imagem publicada: aparecem no resumo do
+      # workflow e não bloqueiam a versão (a correção costuma vir da imagem-base).
+      - name: Scan de vulnerabilidades (Trivy)
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ghcr.io/ded-ai-systems/rowstream-${{ matrix.alvo }}:${{ needs.versao.outputs.versao }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          output: trivy.txt
+          exit-code: '0'
+      - name: Resumo do scan
+        if: always()
+        run: |
+          { echo "### Vulnerabilidades em rowstream-${{ matrix.alvo }}"; echo '```'; cat trivy.txt 2>/dev/null || echo "scan não rodou"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       # A descrição precisa de token com Read, Write, Delete; se falhar, as imagens já foram publicadas.
       - name: Descrição no Docker Hub (README)
         continue-on-error: true
@@ -141,8 +160,11 @@ jobs:
           if ! git rev-parse "v$V" >/dev/null 2>&1; then
             git tag "v$V" && git push origin "v$V"
           fi
+          # O que mudou: vem de web/src/releases.json (a mesma lista da página Novidades do painel)
+          jq -r --arg v "$V" '.[] | select(.versao == $v or (.ate and $v >= .versao and $v <= .ate))
+            | "## " + .titulo.pt + "\n\n" + (.itens.pt | map("- " + .) | join("\n")) + "\n"' web/src/releases.json > mudancas.md || true
           if ! gh release view "v$V" >/dev/null 2>&1; then
-            gh release create "v$V" --title "v$V" --generate-notes --notes "$(cat <<NOTAS
+            gh release create "v$V" --title "v$V" --generate-notes --notes "$(cat mudancas.md; cat <<NOTAS
           ## Instalar ou atualizar
 
           \`\`\`bash
