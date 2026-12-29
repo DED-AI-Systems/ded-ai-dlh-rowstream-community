@@ -361,7 +361,7 @@ def test_duas_organizacoes_no_mesmo_banco_de_destino(db, monkeypatch):
             "port": url.port,
             "database": url.database,
             "username": url.username,
-            "password": "senha-qualquer",
+            "password": url.password or "sem-senha",  # o campo é obrigatório; com trust qualquer uma serve
         }
     )
     conexoes = {}
