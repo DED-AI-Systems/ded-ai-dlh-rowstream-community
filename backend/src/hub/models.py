@@ -116,6 +116,7 @@ class Conexao(Base):
     excecoes_pii: Mapped[dict] = mapped_column(JSONType, default=dict)
     ativa: Mapped[bool] = mapped_column(Boolean, default=True)
     slug: Mapped[str | None] = mapped_column(String, nullable=True)
+    criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     organizacao: Mapped[Organizacao] = relationship()
     fonte: Mapped[Fonte] = relationship()
     destino: Mapped[Destino] = relationship()
@@ -137,6 +138,9 @@ class Execucao(Base):
     executar_apos: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     criada_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     iniciada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Sinal de vida (schema_tentativas.sql). deferred: as consultas comuns não leem a coluna, então
+    # o worker novo roda também num banco em que o script ainda não foi aplicado.
+    batimento_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, deferred=True)
     finalizada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     worker: Mapped[str] = mapped_column(String, default="")
     linhas: Mapped[int] = mapped_column(BigInteger, default=0)

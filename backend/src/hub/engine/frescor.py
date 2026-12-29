@@ -57,7 +57,7 @@ def _max(col: pa.ChunkedArray | pa.Array) -> datetime | None:
         elif pa.types.is_timestamp(t) and t.tz:
             col = pc.cast(col, pa.timestamp("us", tz="UTC"))
         v = pc.max(col).as_py()
-    except pa.ArrowInvalid, pa.ArrowNotImplementedError, ValueError:
+    except (pa.ArrowInvalid, pa.ArrowNotImplementedError, ValueError):
         return None
     if v is None:
         return None

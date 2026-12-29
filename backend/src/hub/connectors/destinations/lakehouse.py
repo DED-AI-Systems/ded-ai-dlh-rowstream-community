@@ -4,7 +4,9 @@
     <uri>/<cliente>/<conexão>/<stream>/dt=<AAAA-MM-DD>/_manifest.json
 
 <uri> é uma pasta local ou s3://bucket/prefixo (na AWS da DED AI ou do cliente).
-full_refresh substitui a partição do dia; incremental acrescenta arquivos.
+full_refresh substitui a partição do dia; incremental acrescenta arquivos. Na releitura da mesma
+janela (nova tentativa depois de uma queda), os arquivos daquela janela são substituídos, não
+somados: o nome leva o código do lote (part-<execução>-<lote>-<n>.parquet).
 Com glue_database, registra a tabela <cliente>__<conexão>__<stream> no Glue (Athena).
 O manifesto leva o contrato do dado: schema, colunas pessoais (LGPD) e a política aplicada,
 origem, execução, linhas, bytes e SHA-256 de cada arquivo.
@@ -31,6 +33,7 @@ from hub.connectors.base import (
     WriteResult,
     arrow_type_name,
 )
+from hub.rede import caminho_escrita, credenciais_aws
 from hub.timeutil import now
 
 ROWS_PER_FILE = 1_000_000
@@ -41,23 +44,20 @@ def slug(value: str) -> str:
 
 
 class _Store:
-    def __init__(self, uri: str, creds: dict):
+    def __init__(self, uri: str, creds: dict, plataforma: bool = False):
         self.uri = uri.rstrip("/")
         self.s3 = self.uri.startswith("s3://")
         if self.s3:
             import boto3
 
-            kwargs = {}
-            if creds.get("aws_access_key_id"):
-                kwargs = {
-                    "aws_access_key_id": creds["aws_access_key_id"],
-                    "aws_secret_access_key": creds.get("aws_secret_access_key"),
-                }
+            kwargs = _credenciais(creds, plataforma)
             if creds.get("region"):
                 kwargs["region_name"] = creds["region"]
             self.client = boto3.client("s3", **kwargs)
             u = urlparse(self.uri)
             self.bucket, self.prefix = u.netloc, u.path.strip("/")
+        elif not plataforma:  # pasta escolhida no painel: só dentro da pasta permitida
+            self.uri = str(caminho_escrita(self.uri))
 
     def _key(self, rel: str) -> str:
         return f"{self.prefix}/{rel}".strip("/")
@@ -104,6 +104,12 @@ class _Store:
         self.delete([".hub-check"])
 
 
+def _credenciais(config: dict, plataforma: bool, servico: str = "S3") -> dict:
+    if plataforma:  # o bronze da própria plataforma (refine), nunca a configuração de um cliente
+        return {k: config[k] for k in ("aws_access_key_id", "aws_secret_access_key") if config.get(k)}
+    return credenciais_aws(config, servico)
+
+
 class _LakehouseWriter(StreamWriter):
     def __init__(self, dest: LakehouseDestination, ctx: WriteContext, schema: pa.Schema):
         self.dest, self.ctx = dest, ctx
@@ -120,6 +126,13 @@ class _LakehouseWriter(StreamWriter):
         if ctx.sync_mode == "full_refresh":
             # Os arquivos antigos do dia só saem depois que os novos estiverem gravados.
             self.old_files = [f for f in self.store.list(self.partition + "/") if f.endswith(".parquet")]
+        elif ctx.lote:
+            # Mesma janela já gravada por uma tentativa anterior: sai depois que a nova estiver gravada.
+            self.old_files = [
+                f
+                for f in self.store.list(self.partition + "/")
+                if f.endswith(".parquet") and f"-{ctx.lote}-" in Path(f).name
+            ]
 
     def write(self, table: pa.Table) -> None:
         if table.num_rows == 0:
@@ -142,7 +155,8 @@ class _LakehouseWriter(StreamWriter):
         buf = io.BytesIO()
         pq.write_table(table, buf, compression="zstd")
         data = buf.getvalue()
-        name = f"part-{self.ctx.run_id}-{len(self.files):05d}.parquet"
+        lote = f"{self.ctx.lote}-" if self.ctx.lote else ""
+        name = f"part-{self.ctx.run_id}-{lote}{len(self.files):05d}.parquet"
         self.store.put(f"{self.partition}/{name}", data)
         self.files.append(
             {"name": name, "rows": table.num_rows, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
@@ -152,7 +166,7 @@ class _LakehouseWriter(StreamWriter):
 
     def close(self) -> WriteResult:
         self._flush()
-        if self.ctx.sync_mode == "full_refresh":
+        if self.old_files:
             new = {f"{self.partition}/{f['name']}" for f in self.files}
             self.store.delete([f for f in self.old_files if f not in new])
         manifest = {
@@ -205,7 +219,7 @@ def _conform(table: pa.Table, schema: pa.Schema) -> pa.Table:
             target = schema.field(name).type
             try:
                 col = col.cast(target)
-            except pa.ArrowInvalid, pa.ArrowNotImplementedError:
+            except (pa.ArrowInvalid, pa.ArrowNotImplementedError):
                 col = col.cast(pa.string())
         out[name] = col
     return pa.table(out)
@@ -230,7 +244,7 @@ class LakehouseDestination(DestinationConnector):
         Field(
             "uri",
             "Local",
-            placeholder="s3://bucket-do-cliente/hub ou ./dados",
+            placeholder="s3://bucket-do-cliente/hub ou /dados/lakehouse",
             help="Bucket S3 (da DED AI ou do cliente) ou uma pasta local.",
         ),
         Field("region", "Região AWS", required=False, default="us-east-1", advanced=True),
@@ -246,13 +260,19 @@ class LakehouseDestination(DestinationConnector):
             "AWS access key",
             required=False,
             advanced=True,
-            help="Vazio = usa a role do Rowstream (recomendado).",
+            help="Vazio = usa a role do Rowstream (só na instalação própria; no Cloud, informe a sua).",
         ),
         Field("aws_secret_access_key", "AWS secret key", type="password", secret=True, required=False, advanced=True),
     ]
 
+    def __init__(self, config: dict, *, plataforma: bool = False):
+        """plataforma=True só no código da própria plataforma (refine gravando o bronze da DED AI):
+        usa a role do job mesmo com o isolamento por organização ligado. O painel nunca passa isso."""
+        super().__init__(config)
+        self.plataforma = plataforma
+
     def store(self) -> _Store:
-        return _Store(self.config["uri"], self.config)
+        return _Store(self.config["uri"], self.config, self.plataforma)
 
     def check(self) -> None:
         try:
@@ -266,7 +286,8 @@ class LakehouseDestination(DestinationConnector):
     def register_glue(self, ctx: WriteContext, location: str, schema: pa.Schema) -> None:
         import boto3
 
-        glue = boto3.client("glue", region_name=self.config.get("region") or "us-east-1")
+        regiao = self.config.get("region") or "us-east-1"
+        glue = boto3.client("glue", region_name=regiao, **_credenciais(self.config, self.plataforma, "o Glue"))
         db = self.config["glue_database"]
         name = slug(f"{ctx.client_slug}__{ctx.connection_slug}__{ctx.stream}")
         columns = [

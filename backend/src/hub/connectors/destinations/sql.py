@@ -24,6 +24,7 @@ from hub.connectors.base import (
     WriteResult,
     arrow_type_name,
 )
+from hub.rede import caminho_escrita, checar_host
 
 LOTE = 2_000  # linhas por insert (executemany)
 
@@ -151,10 +152,20 @@ class SqlDestination(DestinationConnector):
             f"@{c['host']}:{int(c.get('port') or self.porta)}/{quote_plus(str(c.get('database') or ''))}"
         )
 
+    # Tempo máximo para abrir a conexão, no próprio driver (um teste que expira não fica preso).
+    args_conexao: dict = {}
+
     def engine(self) -> sa.Engine:
         if not hasattr(self, "_engine"):
-            self._engine = sa.create_engine(self.url(), pool_pre_ping=True)
+            if self.config.get("host"):
+                checar_host(str(self.config["host"]), int(self.config.get("port") or self.porta or 0) or None)
+            self._engine = sa.create_engine(self.url(), pool_pre_ping=True, connect_args=dict(self.args_conexao))
         return self._engine
+
+    def close(self) -> None:
+        if hasattr(self, "_engine"):
+            self._engine.dispose()
+            del self._engine
 
     def schema_name(self) -> str | None:
         return (self.config.get("schema") or "").strip() or None
@@ -187,6 +198,7 @@ class MySqlDestination(SqlDestination):
     title = "MySQL / MariaDB"
     description = "Grava em tabelas de um MySQL ou MariaDB (também Amazon RDS, Aurora MySQL e PlanetScale)."
     driver, porta, nome_banco = "mysql+pymysql", 3306, "MySQL"
+    args_conexao = {"connect_timeout": 15}
     fields = [
         _CAMPOS[0],
         Field("port", "Porta", type="number", default=3306),
@@ -206,6 +218,7 @@ class SqlServerDestination(SqlDestination):
     title = "SQL Server"
     description = "Grava em tabelas de um Microsoft SQL Server ou Azure SQL."
     driver, porta, nome_banco = "mssql+pymssql", 1433, "SQL Server"
+    args_conexao = {"login_timeout": 15}
     fields = [
         _CAMPOS[0],
         Field("port", "Porta", type="number", default=1433),
@@ -220,6 +233,7 @@ class OracleDestination(SqlDestination):
     title = "Oracle"
     description = "Grava em tabelas de um Oracle Database (também Autonomous Database e RDS Oracle)."
     driver, porta, nome_banco = "oracle+oracledb", 1521, "Oracle"
+    args_conexao = {"tcp_connect_timeout": 15}
     fields = [
         _CAMPOS[0],
         Field("port", "Porta", type="number", default=1521),
@@ -244,7 +258,9 @@ class SqliteDestination(SqlDestination):
     fields = [Field("path", "Caminho do arquivo", placeholder="/dados/hub.sqlite")]
 
     def url(self) -> str:
-        return f"sqlite:///{self.config['path']}"
+        caminho = caminho_escrita(str(self.config["path"]))
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        return f"sqlite:///{caminho}"
 
     def schema_name(self) -> str | None:
         return None

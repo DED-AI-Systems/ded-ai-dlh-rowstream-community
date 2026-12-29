@@ -99,6 +99,7 @@ class WriteContext:
     pii_columns: dict[str, str] = field(default_factory=dict)  # coluna -> tipo de dado pessoal
     pii_policy: dict[str, str] = field(default_factory=dict)  # coluna -> keep/mask/hash/drop
     frescor: dict = field(default_factory=dict)  # registro mais recente da fonte (engine/frescor.py)
+    lote: str = ""  # código da janela lida (engine/runner.lote): a mesma janela relida tem o mesmo código
 
 
 @dataclass
@@ -196,6 +197,9 @@ class DestinationConnector(ABC):
     @abstractmethod
     def open_stream(self, ctx: WriteContext, schema: pa.Schema) -> StreamWriter: ...
 
+    def close(self) -> None:  # noqa: B027 - opcional: só quem guarda conexões precisa
+        """Libera conexões e pools (engine, cliente HTTP, MongoClient). O runner chama no fim."""
+
 
 # ------------------------------------------------------------------ utilidades de tipos
 def arrow_type_name(t: pa.DataType) -> str:
@@ -241,7 +245,7 @@ def records_to_table(records: list[dict], columns: list[str] | None = None) -> p
             arr = pa.array(values)
             if pa.types.is_null(arr.type):
                 arr = arr.cast(pa.string())
-        except pa.ArrowInvalid, pa.ArrowTypeError, OverflowError:
+        except (pa.ArrowInvalid, pa.ArrowTypeError, OverflowError):
             arr = pa.array(
                 [
                     None

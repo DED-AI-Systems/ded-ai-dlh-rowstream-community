@@ -26,7 +26,7 @@ from hub.connectors.base import (
     StreamSpec,
     records_to_table,
 )
-from hub.rede import checar_host
+from hub.rede import caminho_local, checar_host
 
 BATCH_ROWS = 50_000
 
@@ -256,7 +256,8 @@ class PostgresSource(SqlSource):
     default_port = 5432
 
     def connect_args(self) -> dict:
-        return {"sslmode": "require"} if self.config.get("ssl") else {}
+        # Tempo máximo para conectar no próprio driver: um teste que expira não fica preso numa thread.
+        return {"connect_timeout": 15} | ({"sslmode": "require"} if self.config.get("ssl") else {})
 
 
 class MySqlSource(SqlSource):
@@ -267,7 +268,7 @@ class MySqlSource(SqlSource):
     default_port = 3306
 
     def connect_args(self) -> dict:
-        return {"ssl": {"ssl": True}} if self.config.get("ssl") else {}
+        return {"connect_timeout": 15} | ({"ssl": {"ssl": True}} if self.config.get("ssl") else {})
 
 
 class SqlServerSource(SqlSource):
@@ -277,6 +278,9 @@ class SqlServerSource(SqlSource):
     driver = "mssql+pymssql"
     default_port = 1433
 
+    def connect_args(self) -> dict:
+        return {"login_timeout": 15}
+
 
 class OracleSource(SqlSource):
     key = "oracle"
@@ -284,6 +288,9 @@ class OracleSource(SqlSource):
     description = "Oracle Database 12c+ (o campo Banco de dados é o service name)."
     driver = "oracle+oracledb"
     default_port = 1521
+
+    def connect_args(self) -> dict:
+        return {"tcp_connect_timeout": 15}
 
     def url(self) -> str:
         c = self.config
@@ -315,7 +322,7 @@ class SqliteSource(SqlSource):
         return list(cls.fields)
 
     def url(self) -> str:
-        return f"sqlite:///{self.config['path']}"
+        return f"sqlite:///{caminho_local(str(self.config['path']))}"
 
     def schemas(self, inspector) -> list[str | None]:
         return [None]

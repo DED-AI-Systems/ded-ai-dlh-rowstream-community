@@ -1,5 +1,40 @@
 [
   {
+    "versao": "1.6.0",
+    "data": "2026-12-29",
+    "titulo": {
+      "pt": "Isolamento entre organizações e entrega sem duplicar",
+      "en": "Isolation between organizations and delivery without duplicates",
+      "es": "Aislamiento entre organizaciones y entrega sin duplicar"
+    },
+    "itens": {
+      "pt": [
+        "Isolamento por organização (HUB_ISOLAMENTO=organizacao, sempre ligado no Rowstream Cloud): sem rede interna, sem pastas locais e S3, Glue e DynamoDB só com a chave AWS da própria organização.",
+        "Destinos PostgreSQL, MySQL, SQL Server, Oracle e MongoDB também recusam endereços de rede interna quando ela está bloqueada; SQLite e lakehouse em pasta gravam só dentro da pasta permitida.",
+        "Nova tentativa sem duplicar no lakehouse: a releitura da mesma janela substitui os arquivos dela. Sem chave primária nos outros destinos, o log avisa que linhas podem se repetir.",
+        "Execução longa não é mais dada como abandonada: ela manda um sinal de vida a cada minuto, e só a que parou de mandar volta para a fila.",
+        "Download dos dados em lotes, direto para o disco, e só com os arquivos da própria execução.",
+        "Conexões com o mesmo nome no mesmo destino não dividem mais a tabela; conexões ao banco com tempo limite no próprio driver; CI com as mesmas versões travadas da imagem."
+      ],
+      "en": [
+        "Isolation per organization (HUB_ISOLAMENTO=organizacao, always on in Rowstream Cloud): no internal network, no local folders, and S3, Glue and DynamoDB only with the organization's own AWS key.",
+        "PostgreSQL, MySQL, SQL Server, Oracle and MongoDB destinations also refuse internal network addresses when it is blocked; SQLite and folder lakehouse write only inside the allowed folder.",
+        "Retries without duplicates in the lakehouse: rereading the same window replaces its files. Without a primary key in other destinations, the log warns that rows may repeat.",
+        "Long runs are no longer treated as abandoned: they send a heartbeat every minute, and only one that stopped sending goes back to the queue.",
+        "Data downloads in batches, straight to disk, and only with the run's own files.",
+        "Connections with the same name in the same destination no longer share a table; database connections with a timeout in the driver itself; CI with the same pinned versions as the image."
+      ],
+      "es": [
+        "Aislamiento por organización (HUB_ISOLAMENTO=organizacao, siempre activo en Rowstream Cloud): sin red interna, sin carpetas locales y S3, Glue y DynamoDB solo con la clave AWS de la propia organización.",
+        "Los destinos PostgreSQL, MySQL, SQL Server, Oracle y MongoDB también rechazan direcciones de red interna cuando está bloqueada; SQLite y lakehouse en carpeta escriben solo dentro de la carpeta permitida.",
+        "Reintento sin duplicar en el lakehouse: releer la misma ventana reemplaza sus archivos. Sin clave primaria en los otros destinos, el log avisa que las filas pueden repetirse.",
+        "Una ejecución larga ya no se da por abandonada: envía una señal de vida cada minuto, y solo la que dejó de enviarla vuelve a la cola.",
+        "Descarga de los datos por lotes, directo al disco, y solo con los archivos de la propia ejecución.",
+        "Conexiones con el mismo nombre en el mismo destino ya no comparten tabla; conexiones a la base con tiempo límite en el propio driver; CI con las mismas versiones fijadas de la imagen."
+      ]
+    }
+  },
+  {
     "versao": "1.5.0",
     "data": "2026-12-29",
     "titulo": {

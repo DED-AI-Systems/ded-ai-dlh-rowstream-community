@@ -21,6 +21,7 @@ x-ambiente-worker: &ambiente-worker
   HUB_PASTA_ARQUIVOS: ${HUB_PASTA_ARQUIVOS-/dados}   # fonte "Arquivo": caminhos locais só aqui dentro
   HUB_REDE_INTERNA: ${HUB_REDE_INTERNA:-liberada}    # "bloqueada" recusa localhost e redes privadas
   HUB_ARQUIVO_MAX_GB: ${HUB_ARQUIVO_MAX_GB:-50}      # tamanho máximo de um arquivo baixado
+  HUB_ISOLAMENTO: ${HUB_ISOLAMENTO:-}               # "organizacao" para várias empresas no mesmo servidor
   HUB_CONVITE_POR_LINK: ${HUB_CONVITE_POR_LINK:-true}
   HUB_DOWNLOADS_DIR: /dados/_downloads   # arquivos que o painel gera para download (somem em 1 dia)
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}

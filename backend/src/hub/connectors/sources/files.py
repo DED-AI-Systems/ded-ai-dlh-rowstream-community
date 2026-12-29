@@ -33,7 +33,7 @@ from hub.connectors.base import (
     arrow_type_name,
     records_to_table,
 )
-from hub.rede import caminho_local, cliente_http
+from hub.rede import caminho_local, cliente_http, credenciais_aws
 
 FORMATS = ["auto", "csv", "excel", "json", "parquet", "zip"]
 
@@ -256,13 +256,7 @@ class FileSource(SourceConnector):
     def _s3(self):
         import boto3
 
-        kwargs = {}
-        if self.config.get("aws_access_key_id"):
-            kwargs = {
-                "aws_access_key_id": self.config["aws_access_key_id"],
-                "aws_secret_access_key": self.config.get("aws_secret_access_key"),
-            }
-        return boto3.client("s3", **kwargs)
+        return boto3.client("s3", **credenciais_aws(self.config))
 
     def _download(self, target: Path) -> Path:
         url = self.config["url"]

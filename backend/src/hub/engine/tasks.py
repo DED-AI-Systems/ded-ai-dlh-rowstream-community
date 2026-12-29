@@ -22,7 +22,12 @@ TESTE_SEGUNDOS = 55  # o painel espera 60 s; o worker desiste antes e devolve o 
 
 
 def com_tempo_limite(fn, oque: str):
-    """Roda o teste de conexão com prazo: servidor que não responde vira erro de conexão."""
+    """Roda o teste de conexão com prazo: servidor que não responde vira erro de conexão.
+
+    O prazo daqui só devolve a resposta ao painel a tempo: uma thread não pode ser interrompida no
+    meio de uma conexão. Quem encerra a tentativa é o tempo limite de cada driver (15 s para conectar
+    nos bancos, serverSelectionTimeoutMS no MongoDB, timeout dos clientes HTTP), menor que este prazo.
+    """
     from concurrent.futures import ThreadPoolExecutor
     from concurrent.futures import TimeoutError as Prazo
 
@@ -79,7 +84,14 @@ def testar_destino(session: Session, t: Tarefa) -> dict:
         raise ConnectorError("Destino não existe mais.")
     try:
         dest = build_destination(session, destino)
-        com_tempo_limite(dest.check, "O destino")
+
+        def checar_destino():
+            try:
+                dest.check()
+            finally:
+                dest.close()
+
+        com_tempo_limite(checar_destino, "O destino")
         destino.ultimo_teste_ok, destino.ultimo_teste_msg = True, "Destino testado com sucesso."
     except ConnectorError as exc:
         destino.ultimo_teste_ok, destino.ultimo_teste_msg = False, str(exc)

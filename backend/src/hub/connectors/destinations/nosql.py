@@ -17,7 +17,7 @@ from decimal import Decimal
 import pyarrow as pa
 
 from hub.connectors.base import ConnectorError, DestinationConnector, Field, StreamWriter, WriteContext, WriteResult
-from hub.rede import cliente_http
+from hub.rede import checar_host, cliente_http, credenciais_aws, rede_bloqueada
 
 
 def nome(valor: str, limite: int = 120) -> str:
@@ -92,8 +92,25 @@ class MongoDestination(DestinationConnector):
         if not hasattr(self, "_cliente"):
             from pymongo import MongoClient
 
-            self._cliente = MongoClient(self.config["uri"], serverSelectionTimeoutMS=15000, tz_aware=True)
+            uri = self.config["uri"]
+            if rede_bloqueada():
+                from pymongo.uri_parser import parse_uri
+
+                try:  # com mongodb+srv://, resolve o SRV e confere cada servidor que ele aponta
+                    nos = parse_uri(uri, connect_timeout=10)["nodelist"]
+                except Exception as exc:  # noqa: BLE001
+                    raise ConnectorError(f"Connection string do MongoDB inválida: {exc}") from exc
+                for host, porta in nos:
+                    checar_host(host, porta)
+            self._cliente = MongoClient(
+                uri, serverSelectionTimeoutMS=15000, connectTimeoutMS=15000, socketTimeoutMS=300_000, tz_aware=True
+            )
         return self._cliente
+
+    def close(self) -> None:
+        if hasattr(self, "_cliente"):
+            self._cliente.close()
+            del self._cliente
 
     def check(self) -> None:
         try:
@@ -161,7 +178,12 @@ class DynamoDestination(DestinationConnector):
     fields = [
         Field("region", "Região AWS", default="us-east-1"),
         Field("prefix", "Prefixo das tabelas", required=False, default="hub_", advanced=True),
-        Field("aws_access_key_id", "AWS access key", required=False, help="Vazio = usa a role do Rowstream."),
+        Field(
+            "aws_access_key_id",
+            "AWS access key",
+            required=False,
+            help="Vazio = usa a role do Rowstream (só na instalação própria).",
+        ),
         Field("aws_secret_access_key", "AWS secret key", type="password", secret=True, required=False),
     ]
 
@@ -170,8 +192,7 @@ class DynamoDestination(DestinationConnector):
 
         c = self.config
         kw = {"region_name": c.get("region") or "us-east-1"}
-        if c.get("aws_access_key_id"):
-            kw |= {"aws_access_key_id": c["aws_access_key_id"], "aws_secret_access_key": c.get("aws_secret_access_key")}
+        kw |= credenciais_aws(c, "o DynamoDB")
         return boto3.resource("dynamodb", **kw)
 
     def tabela(self, nome_tabela: str):
@@ -273,6 +294,11 @@ class BuscaDestination(DestinationConnector):
             auth = (c["username"], c.get("password") or "") if c.get("username") and not c.get("api_key") else None
             self._http = cliente_http(base_url=c["url"].rstrip("/"), headers=h, auth=auth, timeout=60)
         return self._http
+
+    def close(self) -> None:
+        if hasattr(self, "_http"):
+            self._http.close()
+            del self._http
 
     def check(self) -> None:
         try:

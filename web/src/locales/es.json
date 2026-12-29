@@ -1131,7 +1131,7 @@
 "pediu o acesso para": "pidió el acceso para",
 "próxima {p0}": "próxima {p0}",
 "removido": "quitado",
-"s3://bucket-do-cliente/hub ou ./dados": "s3://bucket-del-cliente/hub o ./datos",
+"s3://bucket-do-cliente/hub ou /dados/lakehouse": "s3://bucket-del-cliente/hub o /dados/lakehouse",
 "sem acesso": "sin acceso",
 "sem acesso aos dados": "sin acceso a los datos",
 "sem coluna de data · lido ": "sin columna de fecha · leído ",

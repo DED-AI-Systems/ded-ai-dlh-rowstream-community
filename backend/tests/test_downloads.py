@@ -1,12 +1,13 @@
 """Baixar os dados de uma execução: acha os arquivos dela, converte e publica o link."""
 
-import io
 from types import SimpleNamespace
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+import pytest
 from openpyxl import load_workbook
 
+from hub.connectors.base import ConnectorError
 from hub.engine import downloads
 
 
@@ -33,24 +34,39 @@ def test_so_os_arquivos_da_execucao(tmp_path):
     p = tmp_path / "dt=2026-12-24"
     _parquet(p, "part-aaaaaaaa-00000.parquet", 5)
     _parquet(p, "part-bbbbbbbb-00000.parquet", 7)
-    t, n = downloads._ler_parquets(str(p), "bbbbbbbb")
-    assert (t.num_rows, n) == (7, 1)
-    t, n = downloads._ler_parquets(str(p), "cccccccc")  # execução sem arquivo próprio: a partição inteira
-    assert (t.num_rows, n) == (12, 2)
+    _parquet(p, "part-bbbbbbbb-f00dcafe12-00001.parquet", 3)  # com o código do lote no nome
+    partes = downloads._partes(str(p), "bbbbbbbb", tmp_path)
+    assert (downloads._linhas(partes), len(partes)) == (10, 2)
+    # Execução sem arquivo próprio: avisa, em vez de entregar os dados de outra execução.
+    with pytest.raises(ConnectorError, match="substituídos"):
+        downloads._partes(str(p), "cccccccc", tmp_path)
 
 
-def test_formatos():
-    t = pa.table({"id": [1, 2], "nome": ["Ação", "Pão"]})
-    csv = downloads._converter(t, "csv")
-    assert csv.startswith("\ufeff".encode()) and "Ação".encode() in csv
-    wb = load_workbook(io.BytesIO(downloads._converter(t, "xlsx")))
-    assert [c.value for c in wb["dados"][2]] == [1, "Ação"]
-    assert pq.read_table(io.BytesIO(downloads._converter(t, "parquet"))).num_rows == 2
+def test_formatos_em_lotes_e_esquemas_diferentes(tmp_path):
+    p = tmp_path / "dt=1"
+    p.mkdir()
+    pq.write_table(pa.table({"id": [1, 2], "nome": ["Ação", "Pão"]}), p / "part-r-00000.parquet")
+    pq.write_table(pa.table({"id": [3], "extra": [1.5]}), p / "part-r-00001.parquet")  # coluna nova
+    partes = sorted(p.glob("*.parquet"))
+
+    downloads._converter(partes, "csv", tmp_path / "a.csv")
+    csv = (tmp_path / "a.csv").read_bytes()
+    assert csv.startswith("\ufeff".encode()) and "Ação".encode() in csv and csv.count(b"\n") == 4
+
+    downloads._converter(partes, "xlsx", tmp_path / "a.xlsx")
+    ws = load_workbook(tmp_path / "a.xlsx")["dados"]
+    assert [c.value for c in ws[1]] == ["id", "nome", "extra"] and [c.value for c in ws[2]] == [1, "Ação", None]
+
+    downloads._converter(partes, "parquet", tmp_path / "a.parquet")
+    t = pq.read_table(tmp_path / "a.parquet")
+    assert t.num_rows == 3 and t.column("extra").to_pylist() == [None, None, 1.5]
 
 
 def test_publicar_em_pasta(tmp_path, monkeypatch):
-    cfg = SimpleNamespace(downloads_bucket="", downloads_dir=str(tmp_path), site_url="http://hub:8080")
+    cfg = SimpleNamespace(downloads_bucket="", downloads_dir=str(tmp_path / "pub"), site_url="http://hub:8080")
     monkeypatch.setattr(downloads, "settings", lambda: cfg)
-    url = downloads._publicar("org", "t1", "a.csv", b"x", "csv")
+    arquivo = tmp_path / "saida.csv"
+    arquivo.write_bytes(b"x")
+    url = downloads._publicar("org", "t1", "a.csv", arquivo, "csv")
     token = url.split("/baixar/")[1].split("/")[0]
-    assert url.startswith("http://hub:8080/baixar/") and (tmp_path / token / "a.csv").read_bytes() == b"x"
+    assert url.startswith("http://hub:8080/baixar/") and (tmp_path / "pub" / token / "a.csv").read_bytes() == b"x"

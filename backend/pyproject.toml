@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ded-ai-dlh-hub"
-version = "1.5.0"
+version = "1.6.0"
 description = "Rowstream (rowstream.com.br): worker de sincronização (o painel e o banco ficam no Supabase)"
 requires-python = ">=3.14"
 dependencies = [
@@ -38,7 +38,9 @@ hub = ["connectors/templates/*.yaml"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py314"
+# py313 só para o estilo: mantém os parênteses em "except (A, B):", que o Python 3.14 dispensa (PEP 758)
+# mas que analisadores de versões anteriores exigem. O projeto continua exigindo Python 3.14.
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

@@ -87,3 +87,12 @@ def fake_api():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}"
     server.shutdown()
+
+
+@pytest.fixture(autouse=True)
+def _sem_isolamento(monkeypatch):
+    """O worker liga o isolamento ao ver a edição cloud; cada teste começa sem ele."""
+    from hub import rede
+
+    monkeypatch.setattr(rede, "_isolado_pelo_worker", False)
+    monkeypatch.delenv("HUB_ISOLAMENTO", raising=False)

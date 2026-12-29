@@ -3,7 +3,10 @@
 De onde lê: os Parquet que a execução gravou, achados em execucoes.estatisticas
   - Airflow (nuvem): estatisticas.refine.<stream>.local  (bronze da DED AI, s3://...)
   - worker (Community e conexões fora do Airflow): estatisticas.<stream>.local  (pasta ou s3://)
-Só os arquivos desta execução (part-<8 primeiros do id>-*.parquet); se não houver, a partição do dia.
+Só os arquivos desta execução (part-<8 primeiros do id>-*.parquet). Se não houver (uma execução mais
+nova substituiu a partição), avisa em vez de entregar dados de outra execução.
+A conversão é em lotes, direto para um arquivo temporário em disco: a memória usada não cresce
+com o tamanho da exportação. As tarefas do painel rodam uma de cada vez em cada worker.
 
 O que entrega: um arquivo por stream em CSV, Excel ou Parquet, com link que vale 1 hora.
   - S3 (HUB_DOWNLOADS_BUCKET): s3://<bucket>/_downloads/<org>/<tarefa>/<arquivo> + link assinado
@@ -13,13 +16,14 @@ Os dados pessoais já saem tratados (pseudonimizados na leitura), como estão no
 
 from __future__ import annotations
 
-import io
 import logging
 import re
 import secrets
 import shutil
+import tempfile
 import time
 import uuid
+from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
 from urllib.parse import urlparse
@@ -64,8 +68,9 @@ def _s3():
     return boto3.client("s3", region_name=settings().aws_region)
 
 
-def _ler_parquets(local: str, run: str) -> tuple[pa.Table, int]:
-    """Lê os Parquet da execução nessa partição. Devolve (tabela, nº de arquivos)."""
+def _partes(local: str, run: str, pasta: Path) -> list[Path]:
+    """Os Parquet desta execução na partição, em disco (do S3, baixados para `pasta`)."""
+    prefixo_run = f"part-{run}-"
     if local.startswith("s3://"):
         u = urlparse(local)
         bucket, prefixo = u.netloc, u.path.strip("/") + "/"
@@ -78,18 +83,56 @@ def _ler_parquets(local: str, run: str) -> tuple[pa.Table, int]:
             if not r.get("IsTruncated"):
                 break
             token = r["NextContinuationToken"]
-        desta = [k for k in chaves if Path(k).name.startswith(f"part-{run}-")] or chaves
-        partes = [pq.read_table(io.BytesIO(s3.get_object(Bucket=bucket, Key=k)["Body"].read())) for k in desta]
+        desta = sorted(k for k in chaves if Path(k).name.startswith(prefixo_run))
+        partes = []
+        for k in desta:
+            alvo = pasta / Path(k).name
+            s3.download_file(bucket, k, str(alvo))
+            partes.append(alvo)
     else:
-        pasta = Path(local)
-        arquivos = sorted(pasta.glob("*.parquet")) if pasta.exists() else []
-        desta = [p for p in arquivos if p.name.startswith(f"part-{run}-")] or arquivos
-        partes = [pq.read_table(p) for p in desta]
+        p = Path(local)
+        partes = sorted(a for a in p.glob("*.parquet") if a.name.startswith(prefixo_run)) if p.exists() else []
     if not partes:
         raise ConnectorError(
             "Não encontrei os arquivos desta execução. Eles podem ter sido substituídos por uma mais nova."
         )
-    return pa.concat_tables(partes, promote_options="permissive"), len(partes)
+    return partes
+
+
+def _schema(partes: list[Path]) -> pa.Schema:
+    esquemas = [pq.read_schema(p) for p in partes]
+    try:
+        return pa.unify_schemas(esquemas, promote_options="permissive")
+    except (pa.ArrowInvalid, pa.ArrowTypeError):
+        # Tipos que não se conciliam entre arquivos: a coluna sai como texto.
+        tipos: dict[str, set] = {}
+        for e in esquemas:
+            for f in e:
+                tipos.setdefault(f.name, set()).add(f.type)
+        return pa.schema([(n, next(iter(t)) if len(t) == 1 else pa.string()) for n, t in tipos.items()])
+
+
+def _lotes(partes: list[Path], schema: pa.Schema, tamanho: int = 50_000) -> Iterator[pa.Table]:
+    for p in partes:
+        for lote in pq.ParquetFile(p).iter_batches(batch_size=tamanho):
+            t = pa.Table.from_batches([lote])
+            colunas = []
+            for f in schema:
+                if f.name not in t.column_names:
+                    colunas.append(pa.nulls(t.num_rows, f.type))
+                    continue
+                c = t[f.name]
+                if c.type != f.type:
+                    try:
+                        c = c.cast(f.type)
+                    except (pa.ArrowInvalid, pa.ArrowNotImplementedError) as exc:
+                        raise ConnectorError(f"A coluna {f.name} mudou de tipo entre os arquivos: {exc}") from exc
+                colunas.append(c)
+            yield pa.Table.from_arrays(colunas, schema=schema)
+
+
+def _linhas(partes: list[Path]) -> int:
+    return sum(pq.ParquetFile(p).metadata.num_rows for p in partes)
 
 
 def _nome_arquivo(conexao: str, stream: str, quando, formato: str) -> str:
@@ -100,33 +143,40 @@ def _nome_arquivo(conexao: str, stream: str, quando, formato: str) -> str:
     return f"{base}_{local:%Y-%m-%d_%H%M}.{formato}"
 
 
-def _converter(tabela: pa.Table, formato: str) -> bytes:
-    buf = io.BytesIO()
+def _converter(partes: list[Path], formato: str, arquivo: Path) -> int:
+    """Grava os Parquet da execução em `arquivo`, no formato pedido, lote a lote. Devolve os bytes."""
+    schema = _schema(partes)
     if formato == "parquet":
-        pq.write_table(tabela, buf, compression="zstd")
+        with pq.ParquetWriter(arquivo, schema, compression="zstd") as w:
+            for t in _lotes(partes, schema):
+                w.write_table(t)
     elif formato == "csv":
-        # Texto em UTF-8 com BOM: o Excel brasileiro abre acentos certo com duplo clique.
-        buf.write("\ufeff".encode())
-        pacsv.write_csv(tabela, buf)
+        with arquivo.open("wb") as fh:
+            # Texto em UTF-8 com BOM: o Excel brasileiro abre acentos certo com duplo clique.
+            fh.write("\ufeff".encode())
+            with pacsv.CSVWriter(fh, schema) as w:
+                for t in _lotes(partes, schema):
+                    w.write_table(t)
     else:
         from openpyxl import Workbook
 
-        wb = Workbook(write_only=True)
+        wb = Workbook(write_only=True)  # grava as linhas em disco à medida que entram
         ws = wb.create_sheet("dados")
-        ws.append(tabela.column_names)
-        for lote in tabela.to_batches(50_000):
-            for linha in zip(*(c.to_pylist() for c in lote.columns), strict=False):
+        ws.append(schema.names)
+        for t in _lotes(partes, schema):
+            for linha in zip(*(c.to_pylist() for c in t.columns), strict=False):
                 ws.append([v if not isinstance(v, (dict, list)) else str(v) for v in linha])
-        wb.save(buf)
-    return buf.getvalue()
+        wb.save(arquivo)
+    return arquivo.stat().st_size
 
 
-def _publicar(org: str, tarefa: str, nome: str, dados: bytes, formato: str) -> str:
+def _publicar(org: str, tarefa: str, nome: str, arquivo: Path, formato: str) -> str:
     cfg = settings()
     if cfg.downloads_bucket:
         chave = f"_downloads/{org}/{tarefa}/{nome}"
         s3 = _s3()
-        s3.put_object(Bucket=cfg.downloads_bucket, Key=chave, Body=dados, ContentType=FORMATOS[formato])
+        # upload_file manda em partes (multipart) direto do disco.
+        s3.upload_file(str(arquivo), cfg.downloads_bucket, chave, ExtraArgs={"ContentType": FORMATOS[formato]})
         return s3.generate_presigned_url(
             "get_object",
             Params={
@@ -142,7 +192,7 @@ def _publicar(org: str, tarefa: str, nome: str, dados: bytes, formato: str) -> s
         token = secrets.token_urlsafe(24)
         destino = raiz / token / nome
         destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_bytes(dados)
+        shutil.move(str(arquivo), destino)
         return f"{cfg.site_url}/baixar/{token}/{nome}"
     raise ConnectorError("Download não configurado neste servidor (HUB_DOWNLOADS_BUCKET ou HUB_DOWNLOADS_DIR).")
 
@@ -181,28 +231,31 @@ def baixar_dados(session: Session, t: Tarefa) -> dict:
     nome_cx = e.conexao.nome if e.conexao else "dados"
     arquivos = []
     for stream, local in streams.items():
-        tabela, n = _ler_parquets(local, run)
-        fmt = formato
-        aviso = ""
-        if fmt == "xlsx" and tabela.num_rows > LIMITE_EXCEL:
-            linhas = f"{tabela.num_rows:,}".replace(",", ".")
-            fmt, aviso = "csv", f"{linhas} linhas passam do limite do Excel: enviado em CSV."
-        if fmt != "parquet" and tabela.num_rows > LIMITE_LINHAS:
-            fmt, aviso = "parquet", "Arquivo grande demais para CSV/Excel: enviado em Parquet."
-        nome = _nome_arquivo(nome_cx, stream, quando, fmt)
-        dados = _converter(tabela, fmt)
-        url = _publicar(str(e.organizacao_id), str(t.id), nome, dados, fmt)
+        with tempfile.TemporaryDirectory(prefix="rowstream-download-") as tmp:
+            pasta = Path(tmp)
+            partes = _partes(local, run, pasta)
+            linhas = _linhas(partes)
+            fmt = formato
+            aviso = ""
+            if fmt == "xlsx" and linhas > LIMITE_EXCEL:
+                fmt, aviso = "csv", f"{linhas:,} linhas passam do limite do Excel: enviado em CSV.".replace(",", ".")
+            if fmt != "parquet" and linhas > LIMITE_LINHAS:
+                fmt, aviso = "parquet", "Arquivo grande demais para CSV/Excel: enviado em Parquet."
+            nome = _nome_arquivo(nome_cx, stream, quando, fmt)
+            saida = pasta / f"saida.{fmt}"
+            tamanho = _converter(partes, fmt, saida)
+            url = _publicar(str(e.organizacao_id), str(t.id), nome, saida, fmt)
         arquivos.append(
             {
                 "stream": stream,
                 "nome": nome,
                 "url": url,
                 "formato": fmt,
-                "linhas": tabela.num_rows,
-                "bytes": len(dados),
-                "partes": n,
+                "linhas": linhas,
+                "bytes": tamanho,
+                "partes": len(partes),
                 "aviso": aviso,
             }
         )
-        log.info("download %s: %s (%d linhas, %d bytes)", t.id, nome, tabela.num_rows, len(dados))
+        log.info("download %s: %s (%d linhas, %d bytes)", t.id, nome, linhas, tamanho)
     return {"arquivos": arquivos, "expira_em": (now() + timedelta(seconds=VALIDADE)).isoformat()}

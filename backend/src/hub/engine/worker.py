@@ -14,7 +14,8 @@ import time
 from datetime import datetime, timedelta
 
 from croniter import croniter
-from sqlalchemy import or_, select
+from sqlalchemy import and_, or_, select
+from sqlalchemy.exc import ProgrammingError
 
 from hub.config import settings
 from hub.connectors.registry import publish_catalog
@@ -28,6 +29,9 @@ from hub.models import Conexao, Execucao, Organizacao, Processo, Tarefa
 from hub.timeutil import now, tz
 
 log = logging.getLogger("hub.worker")
+# Abandonada = sem sinal de vida (execucoes.batimento_em, gravado a cada minuto) há SEM_SINAL.
+# Execução de antes do sinal de vida (sem batimento_em): pela hora de início, como antes.
+SEM_SINAL = timedelta(minutes=10)
 STALE_AFTER = timedelta(hours=6)
 
 
@@ -86,16 +90,38 @@ def _claim(model, status_field: str = "status"):
 
 
 def recover_stale() -> None:
+    agora = now()
+    abandonada = or_(
+        Execucao.batimento_em < agora - SEM_SINAL,
+        and_(Execucao.batimento_em.is_(None), Execucao.iniciada_em < agora - STALE_AFTER),
+    )
+    try:
+        _recuperar(abandonada)
+    except ProgrammingError:  # banco sem a coluna batimento_em (schema_tentativas.sql ainda não aplicado)
+        log.warning("sem a coluna execucoes.batimento_em: aplique supabase/schema_tentativas.sql")
+        _recuperar(Execucao.iniciada_em < agora - STALE_AFTER)
+
+
+def _recuperar(abandonada) -> None:
     with session_scope() as s:
-        limit = now() - STALE_AFTER
-        q = select(Execucao).where(
-            Execucao.status == "executando", Execucao.iniciada_em < limit, Execucao.orquestrador == "worker"
-        )
+        q = select(Execucao).where(Execucao.status == "executando", Execucao.orquestrador == "worker", abandonada)
         for e in s.scalars(q):
             e.status, e.erro, e.finalizada_em = "falhou", "worker interrompido (tempo esgotado)", now()
             nova = tentativas.agendar(e, TimeoutError("worker interrompido"), now())
             if nova is not None:
                 s.add(nova)
+
+
+def garantir_isolamento() -> None:
+    """Na edição cloud (várias organizações no mesmo worker), liga o isolamento mesmo sem a variável."""
+    from sqlalchemy import text
+
+    from hub.rede import ativar_isolamento
+
+    with session_scope() as s:
+        linha = s.execute(text("select valor #>> '{}' from rowstream.config where chave = 'edicao'")).first()
+    if (linha[0] if linha else None) in (None, "cloud"):
+        ativar_isolamento("edição cloud")
 
 
 def process_once() -> bool:
@@ -124,6 +150,7 @@ def loop(once: bool = False) -> None:
 
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)
+    garantir_isolamento()
     with session_scope() as s:
         log.info("catálogo publicado: %d conectores", publish_catalog(s))
     log.info("worker %s iniciado", settings().worker_id)

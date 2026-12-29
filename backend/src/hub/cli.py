@@ -83,7 +83,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "executar":
         from hub.engine.runner import run_execution
+        from hub.engine.worker import garantir_isolamento
         from hub.models import Conexao, Execucao
+
+        garantir_isolamento()
 
         with session_scope() as s:
             conn = s.get(Conexao, args.conexao_id)
