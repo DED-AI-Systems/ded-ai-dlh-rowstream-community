@@ -17,6 +17,7 @@ from decimal import Decimal
 import pyarrow as pa
 
 from hub.connectors.base import ConnectorError, DestinationConnector, Field, StreamWriter, WriteContext, WriteResult
+from hub.rede import cliente_http
 
 
 def nome(valor: str, limite: int = 120) -> str:
@@ -267,12 +268,10 @@ class BuscaDestination(DestinationConnector):
 
     def http(self):
         if not hasattr(self, "_http"):
-            import httpx
-
             c = self.config
             h = {"Authorization": f"ApiKey {c['api_key']}"} if c.get("api_key") else {}
             auth = (c["username"], c.get("password") or "") if c.get("username") and not c.get("api_key") else None
-            self._http = httpx.Client(base_url=c["url"].rstrip("/"), headers=h, auth=auth, timeout=60)
+            self._http = cliente_http(base_url=c["url"].rstrip("/"), headers=h, auth=auth, timeout=60)
         return self._http
 
     def check(self) -> None:

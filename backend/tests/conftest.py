@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -17,6 +18,8 @@ import pytest
 
 PG = os.environ.get("HUB_TEST_DATABASE_URL", "")
 os.environ["HUB_DATABASE_URL"] = PG or "postgresql+psycopg://invalido/invalido"
+# Os testes leem arquivos locais do tmp_path (pasta temporária do sistema).
+os.environ.setdefault("HUB_PASTA_ARQUIVOS", tempfile.gettempdir())
 SUPABASE = Path(__file__).resolve().parents[2] / "supabase"
 
 requires_pg = pytest.mark.skipif(not PG, reason="defina HUB_TEST_DATABASE_URL")

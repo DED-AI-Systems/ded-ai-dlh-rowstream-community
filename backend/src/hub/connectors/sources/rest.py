@@ -44,7 +44,8 @@ from __future__ import annotations
 import re
 import time
 from collections.abc import Iterator
-from datetime import date, datetime
+from datetime import UTC, date, datetime
+from decimal import Decimal
 from typing import Any
 
 import httpx
@@ -62,6 +63,7 @@ from hub.connectors.base import (
     field_values,
     records_to_table,
 )
+from hub.rede import cliente_http
 
 TEMPLATE = re.compile(r"\{\{\s*([a-zA-Z_]+)\.([a-zA-Z0-9_]+)\s*\}\}")
 MAX_PAGES = 100_000
@@ -141,6 +143,29 @@ def definition_fields(data: dict) -> list[Field]:
     return out
 
 
+_NUMERO = re.compile(r"^-?\d+(\.\d+)?$")
+
+
+def _ordem(v: Any) -> tuple:
+    """Chave para comparar cursores pelo valor, não pelo texto: 100 vem depois de 99, e
+    2026-12-01T10:00:00-03:00 depois de 2026-12-01T12:00:00Z. Números (também em texto) primeiro,
+    depois datas e horários (convertidos para UTC), depois o resto como texto."""
+    if isinstance(v, bool):
+        return (2, str(v))
+    if isinstance(v, (int, float, Decimal)):
+        return (0, Decimal(str(v)))
+    texto = str(v).strip()
+    if _NUMERO.match(texto):
+        return (0, Decimal(texto))
+    try:
+        d = datetime.fromisoformat(texto.replace("Z", "+00:00"))
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=UTC)
+        return (1, d.astimezone(UTC))
+    except ValueError:
+        return (2, texto)
+
+
 class DeclarativeRestSource(SourceConnector):
     """Base dos conectores REST. Cada YAML vira uma subclasse (ver registry)."""
 
@@ -187,7 +212,7 @@ class DeclarativeRestSource(SourceConnector):
                 params[auth["name"]] = auth.get("value", "")
             else:
                 headers[auth["name"]] = str(auth.get("value", ""))
-        return httpx.Client(
+        return cliente_http(
             base_url=str(render(d["base_url"], self.ctx)).rstrip("/"),
             headers=headers,
             params=params,
@@ -340,7 +365,7 @@ class DeclarativeRestSource(SourceConnector):
             for r in records:
                 if incremental:
                     value = dig(r, cursor_field)
-                    if last is not None and value is not None and str(value) <= str(last):
+                    if last is not None and value is not None and _ordem(value) <= _ordem(last):
                         continue  # a API pode não filtrar: o Rowstream garante
                 buffer.append(r)
             if len(buffer) >= BATCH_RECORDS:
@@ -355,8 +380,8 @@ class DeclarativeRestSource(SourceConnector):
     def _max_cursor(records: list[dict], field: str, last: Any) -> Any:
         values = [dig(r, field) for r in records if dig(r, field) is not None]
         values = [v.isoformat() if isinstance(v, (date, datetime)) else v for v in values]
-        candidates = [str(v) for v in values] + ([str(last)] if last is not None else [])
-        return max(candidates) if candidates else None
+        candidates = values + ([last] if last is not None else [])
+        return max(candidates, key=_ordem) if candidates else None
 
     def _batch(self, records: list[dict], cursor_field: str | None, last: Any) -> ReadBatch:
         state = None

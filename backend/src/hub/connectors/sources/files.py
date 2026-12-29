@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import tempfile
 import zipfile
 from collections.abc import Iterator
@@ -32,6 +33,7 @@ from hub.connectors.base import (
     arrow_type_name,
     records_to_table,
 )
+from hub.rede import caminho_local, cliente_http
 
 FORMATS = ["auto", "csv", "excel", "json", "parquet", "zip"]
 
@@ -40,6 +42,23 @@ def _slug(name: str) -> str:
     import re
 
     return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or "arquivo"
+
+
+# Limites do ZIP (contra "bomba de ZIP": arquivo pequeno que vira terabytes ao descompactar).
+ZIP_MAX_ARQUIVOS = 1000
+ZIP_MAX_GB = float(os.environ.get("HUB_ZIP_MAX_GB", "20"))
+ZIP_MAX_TAXA = 200  # descompactado/compactado acima disso, em arquivo grande, é suspeito
+
+
+def _checar_zip(membros: list[zipfile.ZipInfo]) -> None:
+    if len(membros) > ZIP_MAX_ARQUIVOS:
+        raise ConnectorError(f"O ZIP tem {len(membros)} arquivos; o limite é {ZIP_MAX_ARQUIVOS}.")
+    total = sum(m.file_size for m in membros)
+    if total > ZIP_MAX_GB * 1024**3:
+        raise ConnectorError(f"O ZIP descompactado passa de {ZIP_MAX_GB:g} GB (HUB_ZIP_MAX_GB).")
+    for m in membros:
+        if m.file_size > 100 * 1024**2 and m.file_size > ZIP_MAX_TAXA * max(m.compress_size, 1):
+            raise ConnectorError(f"{m.filename}: compressão fora do normal, parece um ZIP malicioso.")
 
 
 class FileSource(SourceConnector):
@@ -112,14 +131,14 @@ class FileSource(SourceConnector):
                     return ""
                 h = resp.headers
                 return f"{h.get('etag', '')}:{h.get('last-modified', '')}:{h.get('content-length', '')}"
-        p = Path(url)
+        p = caminho_local(url)
         return f"{p.stat().st_mtime_ns}:{p.stat().st_size}" if p.exists() else ""
 
     def _http(self) -> httpx.Client:
         auth = None
         if self.config.get("username"):
             auth = (self.config["username"], self.config.get("password") or "")
-        return httpx.Client(
+        return cliente_http(
             auth=auth,
             follow_redirects=True,
             timeout=httpx.Timeout(120, connect=20),
@@ -154,7 +173,7 @@ class FileSource(SourceConnector):
                         for chunk in resp.iter_bytes(1 << 20):
                             fh.write(chunk)
             else:
-                return Path(url)
+                return caminho_local(url)
         except ConnectorError:
             raise
         except Exception as exc:  # noqa: BLE001
@@ -239,9 +258,9 @@ class FileSource(SourceConnector):
                 yield (f"{stem}_{_slug(sheet)}" if len(sheets) > 1 else stem), records_to_table(records, cols)
         elif fmt == "zip":
             with zipfile.ZipFile(path) as zf:
-                for member in zf.infolist():
-                    if member.is_dir():
-                        continue
+                membros = [m for m in zf.infolist() if not m.is_dir()]
+                _checar_zip(membros)
+                for member in membros:
                     # Todos os CSVs do ZIP formam um stream só (ex.: um arquivo por UF).
                     # Extrai um arquivo por vez para o disco: CSVs grandes não vão para a memória.
                     extracted = Path(zf.extract(member, path.parent / "zip"))

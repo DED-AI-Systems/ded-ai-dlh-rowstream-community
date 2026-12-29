@@ -14,7 +14,7 @@ import traceback
 from sqlalchemy.orm import Session
 
 from hub.config import settings
-from hub.connectors.base import ConnectorError, StreamSpec, WriteContext
+from hub.connectors.base import ConnectorError, StreamSpec, WriteContext, colunas_unicas
 from hub.connectors.registry import destination_class, source_class
 from hub.crypto import read_secret
 from hub.engine import tentativas
@@ -112,7 +112,7 @@ def run_execution(session: Session, execucao: Execucao) -> Execucao:
                 for batch in source.read(spec, state):
                     if batch.state is not None:
                         new_state = batch.state
-                    table = batch.table
+                    table = colunas_unicas(batch.table)
                     if table.num_columns == 0 or table.num_rows == 0:
                         continue
                     rows_read += table.num_rows

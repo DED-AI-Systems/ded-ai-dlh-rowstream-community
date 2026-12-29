@@ -33,9 +33,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends gcc freetds-dev
 RUN python -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
 WORKDIR /src
-COPY backend/pyproject.toml ./
+# Versões travadas com hash (backend/requirements.lock): o mesmo build hoje e daqui a um ano.
+COPY backend/pyproject.toml backend/requirements.lock ./
 COPY backend/src ./src
-RUN pip install ".[bancos]"
+RUN pip install --require-hashes -r requirements.lock && pip install --no-deps .
 
 FROM python:${PYTHON_VERSION}-slim AS worker
 ARG VERSAO=dev

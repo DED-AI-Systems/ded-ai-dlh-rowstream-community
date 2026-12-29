@@ -30,12 +30,13 @@ from hub.connectors.base import (
     records_to_table,
 )
 from hub.connectors.sources.files import FileSource
+from hub.rede import cliente_http
 
 UA = {"User-Agent": "Rowstream/0.1 (+https://rowstream.com.br)"}
 
 
 def _client() -> httpx.Client:
-    return httpx.Client(headers=UA, timeout=httpx.Timeout(120, connect=20), follow_redirects=True)
+    return cliente_http(headers=UA, timeout=httpx.Timeout(120, connect=20), follow_redirects=True)
 
 
 # ===================================================================== Banco Central SGS

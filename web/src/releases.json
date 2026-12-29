@@ -13,21 +13,33 @@
         "Execução interrompida por queda do worker volta para a fila como nova tentativa.",
         "Testes automáticos de falha: queda da fonte, erro de configuração, worker interrompido e reprocessamento da mesma janela sem duplicar no destino (com chave primária).",
         "As imagens saem com lista de pacotes (SBOM), proveniência do build e verificação de vulnerabilidades.",
-        "Textos mais precisos: código-fonte público (licença ELv2) e pseudonimização dos dados pessoais."
+        "Textos mais precisos: código-fonte público (licença ELv2) e pseudonimização dos dados pessoais.",
+        "Segurança dos conectores: arquivos locais só dentro da pasta /dados do worker; no Rowstream Cloud, conectores não acessam a rede interna (localhost, redes privadas, endereços de metadados), inclusive em redirecionamentos.",
+        "Sincronização incremental compara datas e números pelo valor (não pelo texto), então 100 vem depois de 99 e fusos horários diferentes não pulam registros.",
+        "ZIP com limite de arquivos, de tamanho descompactado e de taxa de compressão; colunas com o mesmo nome depois de normalizadas não se sobrescrevem mais.",
+        "Dependências do worker travadas com hash: o mesmo build hoje e no futuro."
       ],
       "en": [
         "A transient failure (network, database or API down, timeout) now retries on its own: up to 3 attempts, waiting about 1 and 4 minutes. A configuration error, such as a wrong password, does not retry.",
         "A run interrupted by a worker crash goes back to the queue as a new attempt.",
         "Automated failure tests: source outage, configuration error, interrupted worker and reprocessing the same window without duplicating in the destination (with a primary key).",
         "Images now ship with a package list (SBOM), build provenance and a vulnerability scan.",
-        "More precise wording: source available (ELv2 license) and pseudonymization of personal data."
+        "More precise wording: source available (ELv2 license) and pseudonymization of personal data.",
+        "Connector security: local files only inside the worker's /dados folder; on Rowstream Cloud, connectors cannot reach the internal network (localhost, private networks, metadata addresses), redirects included.",
+        "Incremental sync compares dates and numbers by value (not as text), so 100 comes after 99 and different time zones no longer skip records.",
+        "ZIP files have limits on file count, unpacked size and compression ratio; columns that end up with the same name after normalization no longer overwrite each other.",
+        "Worker dependencies pinned with hashes: the same build today and later."
       ],
       "es": [
         "Una falla pasajera (red, base o API caída, tiempo agotado) ahora reintenta sola: hasta 3 intentos, con esperas de cerca de 1 y 4 minutos. Un error de configuración, como contraseña incorrecta, no se repite.",
         "Una ejecución interrumpida por caída del worker vuelve a la cola como nuevo intento.",
         "Pruebas automáticas de falla: caída de la fuente, error de configuración, worker interrumpido y reprocesar la misma ventana sin duplicar en el destino (con clave primaria).",
         "Las imágenes salen con lista de paquetes (SBOM), procedencia del build y verificación de vulnerabilidades.",
-        "Textos más precisos: código fuente público (licencia ELv2) y seudonimización de los datos personales."
+        "Textos más precisos: código fuente público (licencia ELv2) y seudonimización de los datos personales.",
+        "Seguridad de los conectores: archivos locales solo dentro de la carpeta /dados del worker; en Rowstream Cloud, los conectores no acceden a la red interna (localhost, redes privadas, direcciones de metadatos), incluidas las redirecciones.",
+        "La sincronización incremental compara fechas y números por su valor (no como texto), así 100 viene después de 99 y los husos horarios distintos ya no saltan registros.",
+        "ZIP con límite de archivos, de tamaño descomprimido y de tasa de compresión; las columnas que quedan con el mismo nombre al normalizarse ya no se sobrescriben.",
+        "Dependencias del worker fijadas con hash: el mismo build hoy y en el futuro."
       ]
     }
   },

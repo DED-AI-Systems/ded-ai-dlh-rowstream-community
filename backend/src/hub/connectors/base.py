@@ -18,6 +18,7 @@ connectors/registry.py. API REST: basta um YAML (connectors/templates ou gerado 
 
 from __future__ import annotations
 
+import re
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
@@ -256,3 +257,27 @@ def records_to_table(records: list[dict], columns: list[str] | None = None) -> p
             )
         arrays[c] = arr
     return pa.table(arrays)
+
+
+def _nome_destino(coluna: str) -> str:
+    """Como os destinos SQL normalizam um nome de coluna (minúsculas, só letras, números e _)."""
+    return re.sub(r"[^a-z0-9_]+", "_", coluna.lower()).strip("_")[:60] or "coluna"
+
+
+def colunas_unicas(table: pa.Table) -> pa.Table:
+    """Renomeia só as colunas que colidiriam no destino depois de normalizadas ("a-b" e "a_b", ou
+    nomes longos iguais depois de cortados): a segunda vira a_b_2, a terceira a_b_3."""
+    vistos: set[str] = set()
+    nomes: list[str] = []
+    for c in table.column_names:
+        chave = _nome_destino(c)
+        if chave in vistos:
+            i = 2
+            while f"{chave[:56]}_{i}" in vistos:
+                i += 1
+            chave = f"{chave[:56]}_{i}"
+            nomes.append(chave)
+        else:
+            nomes.append(c)
+        vistos.add(chave)
+    return table if nomes == table.column_names else table.rename_columns(nomes)

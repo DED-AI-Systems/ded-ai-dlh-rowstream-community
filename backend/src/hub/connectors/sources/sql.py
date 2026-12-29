@@ -26,6 +26,7 @@ from hub.connectors.base import (
     StreamSpec,
     records_to_table,
 )
+from hub.rede import checar_host
 
 BATCH_ROWS = 50_000
 
@@ -137,6 +138,8 @@ class SqlSource(SourceConnector):
 
     def engine(self) -> Engine:
         if self._engine is None:
+            if self.config.get("host"):
+                checar_host(str(self.config["host"]), int(self.config.get("port") or 0) or None)
             self._engine = sa.create_engine(
                 self.url(), connect_args=self.connect_args(), pool_pre_ping=True, pool_size=1, max_overflow=0
             )
