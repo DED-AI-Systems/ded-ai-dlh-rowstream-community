@@ -42,7 +42,7 @@ def test_community_anonimo_e_diario(db, monkeypatch):
     assert talvez_enviar(_cliente(chamadas)) == "diario"
     corpo = chamadas[0]["corpo"]["p"]
     assert set(corpo) == {"instancia_id", "evento", "versao"}  # nada que identifique o cliente
-    assert chamadas[0]["headers"]["content-profile"] == "rowstream_cloud"  # schema-da-nuvem
+    assert "apikey" not in chamadas[0]["headers"]  # o endereço público põe a chave (não duplicar)
     assert talvez_enviar(_cliente(chamadas)) == "em dia" and len(chamadas) == 1  # uma vez por dia
 
 
@@ -113,3 +113,11 @@ def test_variantes_de_desligar(monkeypatch, valor):
     monkeypatch.setenv("HUB_CHECKIN", valor)
     monkeypatch.delenv("HUB_LICENSE_KEY", raising=False)
     assert desligado()
+
+
+def test_cabecalhos_so_direto_no_supabase():
+    from hub.engine.checkin import cabecalhos
+
+    assert "apikey" not in cabecalhos("https://rowstream.com.br/api/checkin", "k")
+    direto = cabecalhos("https://x.supabase.co/rest/v1/rpc/registrar_checkin", "k")
+    assert direto["apikey"] == "k" and direto["Content-Profile"] == "rowstream_cloud"  # schema-da-nuvem

@@ -1,8 +1,32 @@
 [
   {
+    "versao": "1.4.1",
+    "data": "2026-12-29",
+    "titulo": {
+      "pt": "Correção do aviso de uso",
+      "en": "Usage notice fix",
+      "es": "Corrección del aviso de uso"
+    },
+    "itens": {
+      "pt": [
+        "O aviso de uso das instalações próprias era recusado pelo Rowstream Cloud (erro 401) e agora chega normalmente."
+      ],
+      "en": [
+        "The usage notice from self-hosted installations was rejected by Rowstream Cloud (error 401) and now arrives normally."
+      ],
+      "es": [
+        "El aviso de uso de las instalaciones propias era rechazado por Rowstream Cloud (error 401) y ahora llega normalmente."
+      ]
+    }
+  },
+  {
     "versao": "1.4.0",
     "data": "2026-12-29",
-    "titulo": { "pt": "Community sem limites", "en": "Community without limits", "es": "Community sin límites" },
+    "titulo": {
+      "pt": "Community sem limites",
+      "en": "Community without limits",
+      "es": "Community sin límites"
+    },
     "itens": {
       "pt": [
         "A versão Community não limita mais usuários nem conexões: pode ser usada pela empresa inteira, em produção.",
@@ -31,7 +55,11 @@
     "versao": "1.3.3",
     "ate": "1.3.6",
     "data": "2026-12-28",
-    "titulo": { "pt": "Agora é Rowstream", "en": "Now it's Rowstream", "es": "Ahora es Rowstream" },
+    "titulo": {
+      "pt": "Agora é Rowstream",
+      "en": "Now it's Rowstream",
+      "es": "Ahora es Rowstream"
+    },
     "itens": {
       "pt": [
         "O DED AI Hub passou a se chamar Rowstream, em rowstream.com.br; a versão online é o Rowstream Cloud.",
@@ -60,7 +88,11 @@
     "versao": "1.0.0",
     "ate": "1.3.2",
     "data": "2026-12-24",
-    "titulo": { "pt": "Primeira versão aberta", "en": "First open version", "es": "Primera versión abierta" },
+    "titulo": {
+      "pt": "Primeira versão aberta",
+      "en": "First open version",
+      "es": "Primera versión abierta"
+    },
     "itens": {
       "pt": [
         "Painel com conexões, processos, histórico de execuções e frescor de cada fonte.",

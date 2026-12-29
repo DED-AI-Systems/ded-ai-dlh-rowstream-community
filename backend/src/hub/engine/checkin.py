@@ -91,6 +91,19 @@ def desligado() -> bool:
     return pedido and not os.environ.get("HUB_LICENSE_KEY", "").strip()
 
 
+def cabecalhos(url: str, chave: str) -> dict[str, str]:
+    """O endereço público (rowstream.com.br/api/checkin) põe a chave e o schema sozinho: mandar os dois
+    de novo duplica os cabeçalhos e o Supabase recusa (401). Só quem aponta direto para o Supabase
+    (HUB_CHECKIN_URL com /rest/v1/) manda."""
+    if "/rest/v1/" not in url:
+        return {"Content-Type": "application/json"}
+    return {
+        "apikey": chave,
+        "Content-Profile": "rowstream_cloud",  # schema-da-nuvem (o check-in vai para o Rowstream Cloud)
+        "Content-Type": "application/json",
+    }
+
+
 def talvez_enviar(cliente_http: httpx.Client | None = None) -> str:
     """Manda o check-in se for a hora. Devolve o que fez (para log e testes); nunca levanta erro."""
     try:
@@ -120,13 +133,7 @@ def talvez_enviar(cliente_http: httpx.Client | None = None) -> str:
             http = cliente_http or httpx.Client(timeout=15)
             try:
                 r = http.post(
-                    cfg.checkin_url,
-                    json={"p": corpo},
-                    headers={
-                        "apikey": cfg.checkin_chave,
-                        "Content-Profile": "rowstream_cloud",  # schema-da-nuvem (o check-in vai para o Rowstream Cloud)
-                        "Content-Type": "application/json",
-                    },
+                    cfg.checkin_url, json={"p": corpo}, headers=cabecalhos(cfg.checkin_url, cfg.checkin_chave)
                 )
                 r.raise_for_status()
                 estado |= {"ultimo_ok": agora.isoformat(), "licenca_hash": hash_atual}
