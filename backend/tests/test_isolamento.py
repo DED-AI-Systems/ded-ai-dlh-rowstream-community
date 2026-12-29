@@ -367,9 +367,7 @@ def test_duas_organizacoes_no_mesmo_banco_de_destino(db, monkeypatch):
     conexoes = {}
     with db.begin() as conn:
         for org, nome in ((ORG, "Padaria"), (ORG_B, "Padaria")):  # até o nome da organização é igual
-            conn.execute(
-                text("insert into rowstream.organizacoes (id, nome) values (:o, :n)"), {"o": org, "n": nome}
-            )
+            conn.execute(text("insert into rowstream.organizacoes (id, nome) values (:o, :n)"), {"o": org, "n": nome})
             f = conn.execute(
                 text("""insert into rowstream.fontes (organizacao_id, nome, conector, config)
                         values (:o, 'ERP', 'sqlite', '{}') returning id"""),
@@ -481,8 +479,7 @@ def test_claim_grava_inicio_e_sinal_de_vida(db, tmp_path):
     worker.recover_stale()
     with db.connect() as conn:
         assert (
-            conn.execute(text("select status from rowstream.execucoes where id = :i"), {"i": eid}).scalar()
-            == "falhou"
+            conn.execute(text("select status from rowstream.execucoes where id = :i"), {"i": eid}).scalar() == "falhou"
         )
 
 
