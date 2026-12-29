@@ -66,7 +66,6 @@ async function copiar(i, t) {
           <p>{{ $t('O Community não tem suporte da DED AI: instalação, atualização e problemas ficam com o seu time. Quando a operação crescer, é só trocar o plano. Com a chave de licença no') }} <code>.env</code>{{ $t(', os recursos aparecem sem reinstalar.') }}</p></div>
         <ul>
           <li><b>{{ $t('Construtor com IA') }}</b> {{ $t('para conectar sistemas que ainda não estão no catálogo') }}</li>
-          <li><b>{{ $t('Usuários e conexões sem limite') }}</b>{{ $t(', numa instalação só para todas as equipes') }}</li>
           <li><b>{{ $t('Hierarquia completa') }}</b> {{ $t('com Tech lead e') }} <b>{{ $t('várias organizações') }}</b></li>
           <li><b>{{ $t('Lakehouse DED AI') }}</b> {{ $t('e fontes públicas do Brasil prontas') }}</li>
           <li><b>{{ $t('Suporte com prazo') }}</b> {{ $t('e SLA em contrato no Enterprise') }}</li>
