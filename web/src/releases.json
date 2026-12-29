@@ -17,6 +17,7 @@
         "Segurança dos conectores: arquivos locais só dentro da pasta /dados do worker; no Rowstream Cloud, conectores não acessam a rede interna (localhost, redes privadas, endereços de metadados), inclusive em redirecionamentos.",
         "Sincronização incremental compara datas e números pelo valor (não pelo texto), então 100 vem depois de 99 e fusos horários diferentes não pulam registros.",
         "ZIP com limite de arquivos, de tamanho descompactado e de taxa de compressão; colunas com o mesmo nome depois de normalizadas não se sobrescrevem mais.",
+        "Excel e JSON grandes são lidos em lotes, sem carregar o arquivo inteiro na memória (JSON em lista ou JSON Lines); download com limite de tamanho (50 GB, ajustável).",
         "Dependências do worker travadas com hash: o mesmo build hoje e no futuro."
       ],
       "en": [
@@ -28,6 +29,7 @@
         "Connector security: local files only inside the worker's /dados folder; on Rowstream Cloud, connectors cannot reach the internal network (localhost, private networks, metadata addresses), redirects included.",
         "Incremental sync compares dates and numbers by value (not as text), so 100 comes after 99 and different time zones no longer skip records.",
         "ZIP files have limits on file count, unpacked size and compression ratio; columns that end up with the same name after normalization no longer overwrite each other.",
+        "Large Excel and JSON files are read in batches, without loading the whole file into memory (JSON arrays or JSON Lines); downloads have a size limit (50 GB, adjustable).",
         "Worker dependencies pinned with hashes: the same build today and later."
       ],
       "es": [
@@ -39,6 +41,7 @@
         "Seguridad de los conectores: archivos locales solo dentro de la carpeta /dados del worker; en Rowstream Cloud, los conectores no acceden a la red interna (localhost, redes privadas, direcciones de metadatos), incluidas las redirecciones.",
         "La sincronización incremental compara fechas y números por su valor (no como texto), así 100 viene después de 99 y los husos horarios distintos ya no saltan registros.",
         "ZIP con límite de archivos, de tamaño descomprimido y de tasa de compresión; las columnas que quedan con el mismo nombre al normalizarse ya no se sobrescriben.",
+        "Excel y JSON grandes se leen por lotes, sin cargar el archivo entero en memoria (JSON en lista o JSON Lines); descarga con límite de tamaño (50 GB, ajustable).",
         "Dependencias del worker fijadas con hash: el mismo build hoy y en el futuro."
       ]
     }

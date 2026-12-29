@@ -61,6 +61,114 @@ def _checar_zip(membros: list[zipfile.ZipInfo]) -> None:
             raise ConnectorError(f"{m.filename}: compressão fora do normal, parece um ZIP malicioso.")
 
 
+# Arquivos grandes: lidos em lotes, nunca inteiros na memória.
+LOTE = 50_000  # registros por lote (Excel e JSON)
+ARQUIVO_MAX_GB = float(os.environ.get("HUB_ARQUIVO_MAX_GB", "50"))
+# JSON que é um único objeto formatado em várias linhas precisa ser lido inteiro.
+JSON_OBJETO_MAX_MB = float(os.environ.get("HUB_JSON_OBJETO_MAX_MB", "512"))
+
+
+def _lotes(registros: Iterator[dict], colunas: list[str] | None = None) -> Iterator[pa.Table]:
+    lote: list[dict] = []
+    for reg in registros:
+        lote.append(reg if isinstance(reg, dict) else {"valor": reg})
+        if len(lote) >= LOTE:
+            yield records_to_table(lote, colunas)
+            lote = []
+    if lote:
+        yield records_to_table(lote, colunas)
+
+
+def _registros_de(data) -> Iterator:
+    """Lista na raiz, ou a primeira lista dentro do objeto ({"data": [...]}), ou o próprio objeto."""
+    if isinstance(data, list):
+        yield from data
+    elif isinstance(data, dict):
+        lista = next((v for v in data.values() if isinstance(v, list)), None)
+        yield from (lista if lista is not None else [data])
+    else:
+        yield data
+
+
+def _json_lista(fh: io.TextIOBase) -> Iterator:
+    """Itens de um array JSON ([{...}, {...}]) lidos aos poucos: memória de um item por vez."""
+    dec = json.JSONDecoder()
+    buf, pos, fim = "", 0, False
+
+    def ler() -> bool:
+        nonlocal buf, pos
+        bloco = fh.read(1 << 20)
+        buf, pos = buf[pos:] + bloco, 0
+        return bool(bloco)
+
+    while True:
+        while True:
+            while pos < len(buf) and buf[pos] in " \t\r\n,":
+                pos += 1
+            if pos < len(buf) or fim:
+                break
+            fim = not ler()
+        if pos >= len(buf):
+            raise ConnectorError("O JSON terminou antes de fechar a lista (falta o ]).")
+        if buf[pos] == "]":
+            return
+        try:
+            item, end = dec.raw_decode(buf, pos)
+        except json.JSONDecodeError as exc:
+            if fim:
+                raise ConnectorError(f"JSON inválido: {exc.msg} (posição {exc.pos}).") from exc
+            fim = not ler()
+            continue
+        if end == len(buf) and not fim:
+            # Um número no fim do bloco pode continuar no próximo (12|34): lê mais e decodifica de novo.
+            fim = not ler()
+            continue
+        yield item
+        pos = end
+        if pos > 1 << 20:
+            buf, pos = buf[pos:], 0
+
+
+def _json_registros(path: Path) -> Iterator:
+    """Array JSON, JSON Lines (um objeto por linha) ou um objeto; sem carregar arquivos grandes."""
+    with path.open(encoding="utf-8-sig") as fh:
+        primeiro = ""
+        while not primeiro:
+            c = fh.read(1)
+            if not c:
+                return
+            if not c.isspace():
+                primeiro = c
+        if primeiro == "[":
+            yield from _json_lista(fh)
+            return
+        linha = primeiro + fh.readline()
+        try:
+            obj = json.loads(linha)
+        except json.JSONDecodeError:
+            obj = None
+        if obj is not None:
+            # JSON Lines. Se for uma linha só, vale como objeto ({"data": [...]}).
+            seguinte = next((ln for ln in fh if ln.strip()), None)
+            if seguinte is None:
+                yield from _registros_de(obj)
+                return
+            yield obj
+            yield json.loads(seguinte)
+            for ln in fh:
+                if ln.strip():
+                    yield json.loads(ln)
+            return
+    # Um objeto formatado em várias linhas: só dá para ler inteiro.
+    if path.stat().st_size > JSON_OBJETO_MAX_MB * 1024**2:
+        raise ConnectorError(
+            f"JSON de objeto único acima de {JSON_OBJETO_MAX_MB:g} MB. "
+            "Use uma lista ([...]) ou JSON Lines (um objeto por linha), que são lidos em partes."
+        )
+    with path.open(encoding="utf-8-sig") as fh:
+        yield from _registros_de(json.load(fh))
+
+
 class FileSource(SourceConnector):
     key = "arquivo"
     title = "Arquivo por link (CSV, Excel, JSON, Parquet, ZIP)"
@@ -161,7 +269,11 @@ class FileSource(SourceConnector):
         try:
             if url.startswith("s3://"):
                 u = urlparse(url)
-                self._s3().download_file(u.netloc, u.path.lstrip("/"), str(target))
+                s3, chave = self._s3(), u.path.lstrip("/")
+                tamanho = s3.head_object(Bucket=u.netloc, Key=chave).get("ContentLength", 0)
+                if tamanho > ARQUIVO_MAX_GB * 1024**3:
+                    raise ConnectorError(f"O arquivo passa de {ARQUIVO_MAX_GB:g} GB (HUB_ARQUIVO_MAX_GB).")
+                s3.download_file(u.netloc, chave, str(target))
             elif url.startswith(("http://", "https://")):
                 with self._http() as client, client.stream("GET", url) as resp:
                     if resp.status_code in (401, 403):
@@ -169,8 +281,12 @@ class FileSource(SourceConnector):
                     if resp.status_code == 404:
                         raise ConnectorError("Arquivo não encontrado (404). Confira o link.")
                     resp.raise_for_status()
+                    total = 0
                     with target.open("wb") as fh:
                         for chunk in resp.iter_bytes(1 << 20):
+                            total += len(chunk)
+                            if total > ARQUIVO_MAX_GB * 1024**3:
+                                raise ConnectorError(f"O arquivo passa de {ARQUIVO_MAX_GB:g} GB (HUB_ARQUIVO_MAX_GB).")
                             fh.write(chunk)
             else:
                 return caminho_local(url)
@@ -234,15 +350,11 @@ class FileSource(SourceConnector):
             for batch in pf.iter_batches(batch_size=100_000):
                 yield stem, pa.Table.from_batches([batch])
         elif fmt == "json":
-            text = path.read_text(encoding="utf-8")
             try:
-                data = json.loads(text)
-                records = (
-                    data if isinstance(data, list) else next((v for v in data.values() if isinstance(v, list)), [data])
-                )
-            except json.JSONDecodeError:
-                records = [json.loads(line) for line in text.splitlines() if line.strip()]
-            yield stem, records_to_table(records)
+                for t in _lotes(_json_registros(path)):
+                    yield stem, t
+            except json.JSONDecodeError as exc:
+                raise ConnectorError(f"JSON inválido: {exc.msg} (linha {exc.lineno}).") from exc
         elif fmt == "excel":
             from openpyxl import load_workbook
 
@@ -254,8 +366,11 @@ class FileSource(SourceConnector):
                 if not header:
                     continue
                 cols = [str(h) if h is not None else f"coluna_{i + 1}" for i, h in enumerate(header)]
-                records = [dict(zip(cols, r, strict=False)) for r in rows if any(v is not None for v in r)]
-                yield (f"{stem}_{_slug(sheet)}" if len(sheets) > 1 else stem), records_to_table(records, cols)
+                nome = f"{stem}_{_slug(sheet)}" if len(sheets) > 1 else stem
+                registros = (dict(zip(cols, r, strict=False)) for r in rows if any(v is not None for v in r))
+                for t in _lotes(registros, cols):
+                    yield nome, t
+            wb.close()
         elif fmt == "zip":
             with zipfile.ZipFile(path) as zf:
                 membros = [m for m in zf.infolist() if not m.is_dir()]
