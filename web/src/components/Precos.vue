@@ -1,6 +1,7 @@
 <script setup>
 // Planos e preços do Rowstream (os mesmos valores estão no banco: supabase/schema_planos.sql).
-// Referência de mercado em dez/2026: Airbyte Standard US$ 20 + uso e Plus US$ 189; Hevo Starter US$ 299;
+// Referência de mercado em dez/2026: Airbyte Standard US$ 20 com 5 créditos (4 créditos por GB de banco, extra
+// US$ 5) e Plus US$ 189 por 40 créditos; Hevo Starter US$ 299;
 // Fivetran por linhas ativas (≈ US$ 500 por milhão) + US$ 5 por conexão. Detalhes em docs/precos.md.
 import { computed, ref } from 'vue'
 import { t as $t, LOCALE } from '../i18n.js'
@@ -22,10 +23,18 @@ const PLANOS = [
     cta: $t('Instalar no meu servidor'), href: REPO,
   },
   {
+    id: 'inicial', nome: 'Inicial', mensal: 119, anual: 101,
+    resumo: $t('Para começar com poucas integrações, sem servidor.'),
+    creditos: $t('400 créditos por mês'), conexoes: $t('Até 3 conexões'),
+    itens: [$t('Tudo do Community, rodando no Rowstream Cloud'), $t('Sem cobrança por GB'), $t('Agenda a partir de 1 hora'),
+      $t('Crédito extra R$ 0,35'), $t('Suporte por e-mail em até 2 dias úteis')],
+    cta: $t('Começar teste grátis'), para: '/app/criar-conta',
+  },
+  {
     id: 'essencial', nome: 'Essencial', mensal: 249, anual: 212,
     resumo: $t('As primeiras integrações, sem servidor para cuidar.'),
     creditos: $t('1.000 créditos por mês'), conexoes: $t('Até 10 conexões'),
-    itens: [$t('Tudo do Community, rodando no Rowstream Cloud'), $t('Lakehouse DED AI incluído (bronze por data)'), $t('Agenda a partir de 1 hora'),
+    itens: [$t('Tudo do Inicial, com mais créditos e conexões'), $t('Lakehouse DED AI incluído (bronze por data)'), $t('Agenda a partir de 1 hora'),
       $t('Fontes públicas do Brasil (RFB, PGFN, ANEEL)'), $t('Crédito extra R$ 0,30'), $t('Suporte por e-mail em até 2 dias úteis')],
     cta: $t('Começar teste grátis'), para: '/app/criar-conta',
   },
@@ -48,25 +57,36 @@ const PLANOS = [
 ]
 
 const COMPARA = [
-  [$t('Onde roda'), $t('Na sua máquina'), $t('Rowstream Cloud'), $t('Rowstream Cloud'), $t('Rowstream Cloud ou sua nuvem')],
-  [$t('Créditos por mês'), $t('Sem cobrança'), '1.000', '5.000', '25.000'],
-  [$t('Conexões'), '10', '10', '50', $t('Ilimitadas')],
-  [$t('Usuários'), '5', $t('Ilimitados'), $t('Ilimitados'), $t('Ilimitados')],
-  [$t('Todos os conectores'), true, true, true, true],
-  [$t('LGPD (pseudonimização)'), true, true, true, true],
-  [$t('Logs, alertas e app de monitoramento'), true, true, true, true],
-  [$t('Lakehouse DED AI e fontes públicas'), false, true, true, true],
-  [$t('Agenda mínima'), '5 min', '1 hora', '15 min', '5 min'],
-  [$t('Construtor com IA'), false, false, true, true],
-  [$t('Papel Tech lead'), false, false, true, true],
-  [$t('Várias organizações'), false, false, false, true],
-  [$t('Suporte'), $t('Sem suporte'), $t('E-mail · 2 dias úteis'), $t('Prioritário · 4 h úteis'), $t('Dedicado · SLA em contrato')],
+  [$t('Onde roda'), $t('Na sua máquina'), $t('Rowstream Cloud'), $t('Rowstream Cloud'), $t('Rowstream Cloud'), $t('Rowstream Cloud ou sua nuvem')],
+  [$t('Créditos por mês'), $t('Sem cobrança'), '400', '1.000', '5.000', '25.000'],
+  [$t('Cobrança por GB'), $t('Não'), $t('Não'), $t('Não'), $t('Não'), $t('Não')],
+  [$t('Conexões'), $t('Ilimitadas'), '3', '10', '50', $t('Ilimitadas')],
+  [$t('Usuários'), $t('Ilimitados'), $t('Ilimitados'), $t('Ilimitados'), $t('Ilimitados'), $t('Ilimitados')],
+  [$t('Todos os conectores'), true, true, true, true, true],
+  [$t('LGPD (pseudonimização)'), true, true, true, true, true],
+  [$t('Logs, alertas e app de monitoramento'), true, true, true, true, true],
+  [$t('Lakehouse DED AI e fontes públicas'), false, false, true, true, true],
+  [$t('Agenda mínima'), '5 min', '1 hora', '1 hora', '15 min', '5 min'],
+  [$t('Construtor com IA'), false, false, false, true, true],
+  [$t('Papel Tech lead'), false, false, false, true, true],
+  [$t('Várias organizações'), false, false, false, false, true],
+  [$t('Suporte'), $t('Sem suporte'), $t('E-mail · 2 dias úteis'), $t('E-mail · 2 dias úteis'), $t('Prioritário · 4 h úteis'), $t('Dedicado · SLA em contrato')],
 ]
 
 const brl = (v) => v.toLocaleString(LOCALE, { minimumFractionDigits: 0 })
 const valor = (p) => (p.mensal === null ? null : anual.value ? p.anual : p.mensal)
 const mensagem = (p) => (p.id === 'enterprise' ? $t('Olá! Quero uma proposta do Rowstream Enterprise.')
   : $t('Olá! Quero começar com o plano {v0} do Rowstream{v1}.', { v0: (p.nome), v1: (anual.value ? $t(' (anual)') : '') }))
+// Quanto custa uma conexão de banco de dados por volume sincronizado no mês (R$, sem impostos).
+// Airbyte (airbyte.com/pricing, dez/2026, dólar a R$ 5,66): Standard US$ 20 com 5 créditos, 4 créditos
+// por GB de banco, crédito extra US$ 5; Plus US$ 189 por 40 créditos e US$ 999 por 250.
+// Rowstream: diário = 30 execuções x 2 créditos, cabe no Inicial; de hora em hora = 720 x 2 = 1.440
+// créditos, Essencial (1.000) + 440 extras a R$ 0,30.
+const POR_GB = [
+  ['1 GB', 113, 119, 381],
+  ['10 GB', 1070, 119, 381],
+  ['50 GB', 5630, 119, 381],
+]
 const economia = computed(() => Math.round((1 - 842 / 990) * 100))
 async function copiar() {
   try { await navigator.clipboard.writeText(COMANDO); copiado.value = true; setTimeout(() => (copiado.value = false), 2000) } catch { /* sem permissão */ }
@@ -100,6 +120,24 @@ async function copiar() {
       </article>
     </div>
 
+    <div class="porgb cartao">
+      <div>
+        <h3>{{ $t('Não cobramos por GB') }}</h3>
+        <p>{{ $t('Você paga por execução, não pelo volume de dados: sincronizar 1 GB ou 50 GB custa o mesmo. Exemplo de uma conexão de banco de dados, por mês:') }}</p>
+      </div>
+      <div class="rolagem">
+        <table>
+          <thead><tr><th>{{ $t('Volume no mês') }}</th><th>Airbyte Cloud</th><th>{{ $t('Rowstream, diário') }}</th><th>{{ $t('Rowstream, de hora em hora') }}</th></tr></thead>
+          <tbody>
+            <tr v-for="l in POR_GB" :key="l[0]">
+              <th>{{ l[0] }}</th><td>≈ R$ {{ brl(l[1]) }}</td><td><b>R$ {{ brl(l[2]) }}</b></td><td><b>R$ {{ brl(l[3]) }}</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fonte">{{ $t('Airbyte: preços públicos em airbyte.com/pricing (dezembro de 2026), dólar a R$ 5,66; plano Standard até 1 GB e pacotes do Plus acima disso. Rowstream: diário no Inicial; de hora em hora no Essencial com créditos extras. Valores sem impostos.') }}</p>
+    </div>
+
     <div class="instalar cartao">
       <div>
         <h3>{{ $t('Prefere rodar na sua própria AWS?') }}</h3>
@@ -115,7 +153,7 @@ async function copiar() {
       <summary>{{ $t('Comparar os planos em detalhe') }}</summary>
       <div class="rolagem">
         <table>
-          <thead><tr><th></th><th>{{ $t('Community') }}</th><th>{{ $t('Essencial') }}</th><th>{{ $t('Premium') }}</th><th>{{ $t('Enterprise') }}</th></tr></thead>
+          <thead><tr><th></th><th>{{ $t('Community') }}</th><th>{{ $t('Inicial') }}</th><th>{{ $t('Essencial') }}</th><th>{{ $t('Premium') }}</th><th>{{ $t('Enterprise') }}</th></tr></thead>
           <tbody>
             <tr v-for="l in COMPARA" :key="l[0]">
               <th>{{ l[0] }}</th>
@@ -130,7 +168,7 @@ async function copiar() {
       </div>
     </details>
 
-    <p class="nota-creditos">{{ $t('Como os créditos funcionam: cada execução de uma integração consome de 1 a 3 créditos, conforme a fonte (arquivo e dados públicos 1, banco 2, API e sistemas 3), mais 1 se a entrega for num destino seu. No Essencial isso dá cerca de 400 execuções por mês: 13 integrações rodando todo dia. Execução que falha devolve os créditos. Todos os planos na nuvem começam com 14 dias grátis, sem cartão. Valores em reais, sem impostos.') }}</p>
+    <p class="nota-creditos">{{ $t('Como os créditos funcionam: cada execução de uma integração consome de 1 a 3 créditos, conforme a fonte (arquivo e dados públicos 1, banco 2, API e sistemas 3), mais 1 se a entrega for num destino seu. No Essencial isso dá cerca de 400 execuções por mês: 13 integrações rodando todo dia. O volume de dados não muda o preço. Execução que falha devolve os créditos. Todos os planos na nuvem começam com 14 dias grátis, sem cartão: 300 créditos, até 3 conexões e agenda a partir de 1 hora. Valores em reais, sem impostos.') }}</p>
   </div>
 </template>
 
@@ -139,8 +177,8 @@ async function copiar() {
 .periodo button { border: 0; background: none; font: inherit; font-size: 14px; padding: 7px 16px; border-radius: 999px; cursor: pointer; color: var(--texto-2); }
 .periodo button.ativo { background: #fff; color: var(--texto); box-shadow: 0 1px 3px rgba(0,0,0,.1); font-weight: 600; }
 .periodo small { color: #178a3e; font-weight: 600; margin-left: 4px; }
-.planos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
-.plano { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--linha); border-radius: 14px; padding: 24px 20px 20px; }
+.planos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: stretch; }
+.plano { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--linha); border-radius: 14px; padding: 24px 16px 18px; }
 .plano.destaque { border: 2px solid var(--primaria); box-shadow: 0 12px 32px rgba(91,85,240,.14); }
 .plano.aberto { background: var(--fundo); }
 .selo-plano { position: absolute; top: -11px; left: 20px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
@@ -159,6 +197,14 @@ async function copiar() {
 .plano li { font-size: 14px; padding: 5px 0 5px 22px; position: relative; color: var(--texto-2); }
 .plano li::before { content: '✓'; position: absolute; left: 0; color: var(--primaria); font-weight: 700; }
 .plano .btn { text-align: center; justify-content: center; }
+.porgb { margin-top: 26px; padding: 22px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px 24px; align-items: center; }
+.porgb h3 { font-size: 18px; margin-bottom: 6px; }
+.porgb p { color: var(--texto-2); font-size: 14.5px; }
+.porgb table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; }
+.porgb th, .porgb td { padding: 8px 10px; border-bottom: 1px solid var(--linha); text-align: left; }
+.porgb thead th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .03em; color: var(--texto-3); }
+.porgb td b { color: #178a3e; }
+.porgb .fonte { grid-column: 1 / -1; font-size: 12.5px; color: var(--texto-3); }
 .instalar { display: grid; grid-template-columns: 1fr 1.1fr; gap: 24px; align-items: center; margin-top: 26px; padding: 22px; }
 .instalar h3 { font-size: 18px; margin-bottom: 6px; }
 .instalar p { color: var(--texto-2); font-size: 14.5px; }
@@ -174,6 +220,7 @@ async function copiar() {
 .tabela-planos tbody th { font-weight: 500; color: var(--texto); }
 .sim { color: #178a3e; font-weight: 700; } .nao { color: var(--texto-3); }
 .nota-creditos { margin-top: 18px; font-size: 13.5px; color: var(--texto-3); max-width: 900px; }
-@media (max-width: 1080px) { .planos { grid-template-columns: repeat(2, 1fr); } .instalar { grid-template-columns: 1fr; } }
+@media (max-width: 1280px) { .planos { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1080px) { .planos { grid-template-columns: repeat(2, 1fr); } .instalar, .porgb { grid-template-columns: 1fr; } }
 @media (max-width: 620px) { .planos { grid-template-columns: 1fr; } }
 </style>

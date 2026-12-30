@@ -113,28 +113,31 @@ do $$ begin
   if (select config->>'port' from "rowstream".fontes where nome = 'Banco do PDV') <> '5432' then raise exception 'default não aplicado'; end if;
 end $$;
 
--- 5. Conexão: limite do plano (teste = 2) e executar.
+-- 5. Conexão: limite do plano (teste = 3) e executar.
 insert into "rowstream".destinos (id, organizacao_id, nome, conector, config)
   values ('20000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-00000000000a', 'Lake', 'lakehouse', '{"uri":"./x"}');
 select pg_temp.como('00000000-0000-0000-0000-00000000000a');
 insert into "rowstream".conexoes (organizacao_id, nome, fonte_id, destino_id)
   values ('10000000-0000-0000-0000-00000000000a', 'c1', :'fonte', '20000000-0000-0000-0000-00000000000a'),
-         ('10000000-0000-0000-0000-00000000000a', 'c2', :'fonte', '20000000-0000-0000-0000-00000000000a');
+         ('10000000-0000-0000-0000-00000000000a', 'c2', :'fonte', '20000000-0000-0000-0000-00000000000a'),
+         ('10000000-0000-0000-0000-00000000000a', 'c3', :'fonte', '20000000-0000-0000-0000-00000000000a');
 do $$ begin
   begin
     insert into "rowstream".conexoes (organizacao_id, nome, fonte_id, destino_id)
-    values ('10000000-0000-0000-0000-00000000000a', 'c3', (select id from "rowstream".fontes limit 1), '20000000-0000-0000-0000-00000000000a');
+    values ('10000000-0000-0000-0000-00000000000a', 'c4', (select id from "rowstream".fontes limit 1), '20000000-0000-0000-0000-00000000000a');
     raise exception 'passou do limite do plano';
   exception when check_violation then
-    if sqlerrm not like 'O plano permite 2%' then raise; end if;
+    if sqlerrm not like 'O plano permite 3%' then raise; end if;
   end;
 end $$;
+-- A terceira só serviu para testar o limite: o resto do teste segue com c1 e c2.
+delete from "rowstream".conexoes where nome = 'c3';
 select "rowstream".executar_conexao((select id from "rowstream".conexoes where nome = 'c1')) as exec1 \gset
 select "rowstream".executar_conexao((select id from "rowstream".conexoes where nome = 'c1')) as exec2 \gset
 select set_config('teste.e1', :'exec1', false), set_config('teste.e2', :'exec2', false);
 do $$ begin
   if current_setting('teste.e1') <> current_setting('teste.e2') then raise exception 'duas execuções simultâneas da mesma conexão'; end if;
-  if (select count(*) from "rowstream".auditoria where acao = 'conexoes.insert') <> 2 then raise exception 'auditoria'; end if;
+  if (select count(*) from "rowstream".auditoria where acao = 'conexoes.insert') <> 3 then raise exception 'auditoria'; end if;
 end $$;
 reset role;
 
@@ -501,8 +504,9 @@ do $$ begin
     raise exception 'tech lead aceito no plano teste';
   exception when check_violation then null; end;
 end $$;
-select (select count(*) from jsonb_array_elements("rowstream".planos_publicos())) = 4 as quatro_planos \gset
-\if :quatro_planos
+-- Community, Inicial, Essencial, Premium e Enterprise (o teste grátis não aparece).
+select (select count(*) from jsonb_array_elements("rowstream".planos_publicos())) = 5 as cinco_planos \gset
+\if :cinco_planos
 \else
   select 1/0 as planos_publicos_errado;
 \endif

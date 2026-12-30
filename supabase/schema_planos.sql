@@ -62,7 +62,8 @@ alter table "rowstream".planos add column if not exists sob_consulta boolean not
 alter table "rowstream".planos add column if not exists limite_usuarios int;                -- null = sem limite
 
 insert into "rowstream".planos (id, nome, preco_mensal, limite_conexoes, limite_linhas_mes, recursos, ordem) values
-  ('community', 'Community', 0, null, null, '{}', -1)
+  ('community', 'Community', 0, null, null, '{}', -1),
+  ('inicial', 'Inicial', 119, 3, null, '{}', 1)
 on conflict (id) do nothing;
 
 -- Preços de dezembro/2026, em reais, comparados a Airbyte, Fivetran e Hevo (ver docs/precos.md).
@@ -74,16 +75,19 @@ from (values
   ('community',    'Community',    0::numeric,   null::numeric, 0::numeric,  0::numeric,    null::int, false, -1,
      '{"sem_creditos": true, "construtor_ia": false, "papeis_avancados": false, "multi_org": false, "agenda_minima_min": 5, "suporte": "nenhum"}'::jsonb,
      'Grátis para sempre na sua máquina. Núcleo completo para 1 organização, sem limite de usuários e conexões.'),
-  ('teste',        'Teste grátis', 0,            null,          100,         0,             2,         false, 0,
-     '{"construtor_ia": false, "papeis_avancados": false, "multi_org": false, "agenda_minima_min": 1440, "suporte": "email"}',
-     '14 dias no Rowstream Cloud, sem cartão.'),
-  ('essencial',    'Essencial',    249,          212,           1000,        0.30,          10,        false, 1,
+  ('teste',        'Teste grátis', 0,            null,          300,         0,             3,         false, 0,
+     '{"construtor_ia": false, "papeis_avancados": false, "multi_org": false, "agenda_minima_min": 60, "suporte": "email"}',
+     '14 dias no Rowstream Cloud, sem cartão: 300 créditos, 3 conexões, agenda a partir de 1 hora.'),
+  ('inicial',      'Inicial',      119,          101,           400,         0.35,          3,         false, 1,
+     '{"construtor_ia": false, "papeis_avancados": false, "multi_org": false, "agenda_minima_min": 60, "suporte": "email"}',
+     'Para começar com poucas integrações, sem servidor. Sem cobrança por GB.'),
+  ('essencial',    'Essencial',    249,          212,           1000,        0.30,          10,        false, 2,
      '{"construtor_ia": false, "papeis_avancados": false, "multi_org": false, "agenda_minima_min": 60, "suporte": "email"}',
      'Para as primeiras integrações, sem servidor para cuidar.'),
-  ('profissional', 'Premium',      990,          842,           5000,        0.22,          50,        false, 2,
+  ('profissional', 'Premium',      990,          842,           5000,        0.22,          50,        false, 3,
      '{"construtor_ia": true, "papeis_avancados": true, "multi_org": false, "agenda_minima_min": 15, "suporte": "prioritario"}',
      'Para o time de dados: conectores sob medida com IA e a hierarquia completa.'),
-  ('empresa',      'Enterprise',   3900,         null,          25000,       0.15,          null,      true,  3,
+  ('empresa',      'Enterprise',   3900,         null,          25000,       0.15,          null,      true,  4,
      '{"construtor_ia": true, "papeis_avancados": true, "multi_org": true, "agenda_minima_min": 5, "suporte": "sla", "autogerida": true}',
      'Várias organizações, SLA em contrato e a opção de rodar na sua nuvem com licença.')
 ) v(id, nome, preco, anual, creditos, credito, conexoes, consulta, ordem, recursos, descricao)

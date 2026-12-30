@@ -37,6 +37,7 @@ const routes = [
       app('licencas', 'Licencas', { superAdmin: true }),
       app('dono', 'Dono', { superAdmin: true, nuvem: true }),
       app('novidades', 'Novidades'),
+      app('agentes', 'Agentes'),
     ],
   },
   { path: '/:p(.*)*', redirect: NUVEM ? '/' : '/app' },

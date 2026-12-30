@@ -1,5 +1,34 @@
 [
   {
+    "versao": "1.10.0",
+    "data": "2026-12-30",
+    "titulo": {
+      "pt": "Agentes de IA no Rowstream (MCP)",
+      "en": "AI agents in Rowstream (MCP)",
+      "es": "Agentes de IA en Rowstream (MCP)"
+    },
+    "itens": {
+      "pt": [
+        "Nova página Agentes de IA: conecte Claude, ChatGPT, Cursor e outros agentes pelo protocolo MCP. O agente acompanha conexões, investiga falhas pelo log, roda, espera, cancela e pausa execuções e testa fontes e destinos.",
+        "O agente usa o seu login e o seu papel: as mesmas permissões do painel, sem nunca ver as senhas das fontes e destinos. O código de conexão vale uma vez, e o botão Desconectar agentes corta o acesso de todos.",
+        "Servidor MCP de código-fonte público: github.com/DED-AI-Systems/ded-ai-dlh-mcp-rowstream.",
+        "Rowstream Cloud: novo plano Inicial (R$ 119 por mês, 400 créditos, 3 conexões) e teste grátis com 300 créditos, 3 conexões e agenda a partir de 1 hora. Sem cobrança por GB em nenhum plano."
+      ],
+      "en": [
+        "New AI agents page: connect Claude, ChatGPT, Cursor and other agents through the MCP protocol. The agent follows connections, investigates failures from the log, runs, waits for, cancels and pauses runs, and tests sources and destinations.",
+        "The agent uses your login and your role: the same permissions as the panel, and it never sees the passwords of sources and destinations. The connection code works once, and the Disconnect agents button cuts access for all of them.",
+        "Source-available MCP server: github.com/DED-AI-Systems/ded-ai-dlh-mcp-rowstream.",
+        "Rowstream Cloud: new Inicial plan (R$ 119 per month, 400 credits, 3 connections) and a free trial with 300 credits, 3 connections and schedules from 1 hour. No per-GB charges on any plan."
+      ],
+      "es": [
+        "Nueva página Agentes de IA: conecta Claude, ChatGPT, Cursor y otros agentes por el protocolo MCP. El agente sigue las conexiones, investiga fallas por el log, ejecuta, espera, cancela y pausa ejecuciones y prueba fuentes y destinos.",
+        "El agente usa tu login y tu rol: los mismos permisos del panel, sin ver nunca las contraseñas de fuentes y destinos. El código de conexión vale una vez, y el botón Desconectar agentes corta el acceso de todos.",
+        "Servidor MCP de código fuente público: github.com/DED-AI-Systems/ded-ai-dlh-mcp-rowstream.",
+        "Rowstream Cloud: nuevo plan Inicial (R$ 119 al mes, 400 créditos, 3 conexiones) y prueba gratis con 300 créditos, 3 conexiones y agenda desde 1 hora. Sin cobro por GB en ningún plan."
+      ]
+    }
+  },
+  {
     "versao": "1.7.0",
     "ate": "1.9.1",
     "data": "2026-12-29",

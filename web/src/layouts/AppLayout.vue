@@ -21,6 +21,7 @@ const nav = computed(() => [
   { to: '/app/destinos', label: $t('Destinos'), icone: 'M12 3v12m0 0-4-4m4 4 4-4M5 21h14' },
   ...(store.temConstrutor ? [{ to: '/app/construtor', label: $t('Construtor'), icone: 'm14 7 3-3 3 3-3 3m-3-3L4 17v3h3L17 10' }] : []),
   ...(store.semCreditos ? [] : [{ to: '/app/creditos', label: $t('Créditos'), icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10m-3-7.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8-1.3 1.7-3 1.7-3 .8-3 1.8 1.3 1.8 3 1.8 3-.8 3-1.8' }]),
+  { to: '/app/agentes', label: $t('Agentes de IA'), icone: 'M9 3h6M12 3v3m-6 3h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm3 5h.01M15 13h.01M9.5 17h5' },
   { to: '/app/configuracoes', label: $t('Configurações'), icone: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.2-1.3L14.3 3h-4l-.4 2.4a7.4 7.4 0 0 0-2.2 1.3l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.6l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.2 1.3l.4 2.4h4l.4-2.4a7.4 7.4 0 0 0 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.9.1-1.3Z' },
 ])
 // Na nuvem, a área da DED AI (dono do produto). Na instalação própria, a administração da instalação.

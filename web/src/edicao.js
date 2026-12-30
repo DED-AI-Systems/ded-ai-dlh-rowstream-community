@@ -13,4 +13,5 @@ export const SITE_PRECOS = 'https://rowstream.com.br/#precos'
 // Versão em uso: na instalação própria, a da imagem (vem do /config.js); na nuvem, a última de
 // src/releases.json, que o deploy publica junto.
 import RELEASES from './releases.json'
-export const VERSAO = cfg.versao && cfg.versao !== 'dev' ? cfg.versao : (NUVEM ? RELEASES[0].versao : '')
+// No Cloud, a versão é a da nota mais recente; se a nota cobre um intervalo, vale o fim dele (ate).
+export const VERSAO = cfg.versao && cfg.versao !== 'dev' ? cfg.versao : (NUVEM ? (RELEASES[0].ate || RELEASES[0].versao) : '')

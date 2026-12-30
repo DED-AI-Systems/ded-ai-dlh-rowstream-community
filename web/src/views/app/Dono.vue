@@ -34,7 +34,7 @@ async function carregar() {
 }
 onMounted(carregar)
 
-const NOMES = { teste: 'Teste grátis', essencial: 'Essencial', profissional: 'Premium', empresa: 'Enterprise', community: 'Community' }
+const NOMES = { teste: 'Teste grátis', inicial: 'Inicial', essencial: 'Essencial', profissional: 'Premium', empresa: 'Enterprise', community: 'Community' }
 const porPlano = computed(() => {
   const m = {}
   for (const o of orgs.value.filter(o => o.status === 'ativa' || o.status === 'teste')) m[o.plano_id] = (m[o.plano_id] || 0) + 1

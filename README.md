@@ -9,17 +9,18 @@ do Brasil e entregue tudo organizado num lakehouse ou no seu banco (Postgres, My
 Esta é a edição aberta do [Rowstream](https://rowstream.com.br): o mesmo painel e os mesmos conectores da
 Rowstream Cloud, para rodar no seu servidor, grátis.
 
-| | Community | Essencial | Premium | Enterprise |
-|---|---|---|---|---|
-| Onde roda | Sua máquina | Rowstream Cloud | Rowstream Cloud | Rowstream Cloud ou a sua |
-| Preço | Grátis | R$ 249/mês | R$ 990/mês | a partir de R$ 3.900/mês |
-| Conectores, LGPD, agenda, logs e alertas | ✓ | ✓ | ✓ | ✓ |
-| Usuários | ilimitados | ilimitados | ilimitados | ilimitados |
-| Conexões | ilimitadas | 10 | 50 | ilimitadas |
-| Construtor de conectores com IA | | | ✓ | ✓ |
-| Papel Tech lead | | | ✓ | ✓ |
-| Várias organizações | | | | ✓ |
-| Suporte | **Sem suporte** | E-mail | Prioritário | Dedicado, SLA em contrato |
+| | Community | Inicial | Essencial | Premium | Enterprise |
+|---|---|---|---|---|---|
+| Onde roda | Sua máquina | Rowstream Cloud | Rowstream Cloud | Rowstream Cloud | Rowstream Cloud ou a sua |
+| Preço | Grátis | R$ 119/mês | R$ 249/mês | R$ 990/mês | a partir de R$ 3.900/mês |
+| Cobrança por GB | não | não | não | não | não |
+| Conectores, LGPD, agenda, logs e alertas | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Usuários | ilimitados | ilimitados | ilimitados | ilimitados | ilimitados |
+| Conexões | ilimitadas | 3 | 10 | 50 | ilimitadas |
+| Construtor de conectores com IA | | | | ✓ | ✓ |
+| Papel Tech lead | | | | ✓ | ✓ |
+| Várias organizações | | | | | ✓ |
+| Suporte | **Sem suporte** | E-mail | E-mail | Prioritário | Dedicado, SLA em contrato |
 
 Detalhes e plano anual em [rowstream.com.br/#precos](https://rowstream.com.br/#precos).
 

@@ -82,6 +82,14 @@ colunas de cada conexão antes de produção e ajuste nas exceções por coluna.
   própria execução. Texto que começa com `=` vai para o Excel como texto, não como fórmula.
 - Erros do SQLAlchemy não levam os valores dos parâmetros (as linhas) para o log da execução.
 
+## Agentes de IA (MCP)
+
+O servidor MCP ([rowstream-mcp](https://github.com/DED-AI-Systems/ded-ai-dlh-mcp-rowstream)) roda
+no computador do usuário e usa o login dele: as mesmas regras de acesso (RLS) e papéis do painel.
+O código de conexão, gerado em **Agentes de IA** com a senha (e o anti-robô no Cloud), cria uma
+sessão separada da do navegador e vale uma vez. Nenhuma ferramenta devolve configuração ou
+credenciais de fontes e destinos. **Desconectar agentes** encerra as outras sessões da conta.
+
 ## Cadeia de fornecimento
 
 - Dependências Python travadas com hash (`requirements.lock`), usadas no Docker e no CI.
