@@ -190,7 +190,7 @@ Para suporte com prazo, contrate um plano pago em [rowstream.com.br/#precos](htt
 
 ## Licença
 
-[Elastic License 2.0](LICENSE) (ELv2), a mesma do Airbyte. Você pode usar, alterar e rodar o Rowstream na sua
+[Elastic License 2.0](LICENSE) (ELv2). Você pode usar, alterar e rodar o Rowstream na sua
 empresa, inclusive em produção. Não pode oferecê-lo a terceiros como serviço gerenciado, nem remover ou
 contornar a verificação da chave de licença, que libera os recursos dos planos pagos. Usuários e conexões
 não têm limite. Veja o [termo de uso](TERMOS-DE-USO.md).

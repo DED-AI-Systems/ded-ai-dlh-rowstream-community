@@ -2,7 +2,7 @@
 import ErroExecucao from '../../components/ErroExecucao.vue'
 import DiagramaConexao from '../../components/DiagramaConexao.vue'
 import BaixarDados from '../../components/BaixarDados.vue'
-// Página da conexão com as abas do Airbyte: Status, Histórico, Streams e Configurações.
+// Página da conexão com as abas Status, Histórico, Streams e Configurações.
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ConectorIcone from '../../components/ConectorIcone.vue'

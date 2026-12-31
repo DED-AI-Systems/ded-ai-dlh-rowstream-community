@@ -1,5 +1,5 @@
 <script setup>
-// Nova conexão em 4 passos, como no Airbyte: fonte → destino → streams → configurações.
+// Nova conexão em 4 passos: fonte → destino → streams → configurações.
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Cabecalho from '../../components/Cabecalho.vue'

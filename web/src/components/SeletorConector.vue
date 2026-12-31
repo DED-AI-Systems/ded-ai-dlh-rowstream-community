@@ -1,5 +1,5 @@
 <script setup>
-// Grade de conectores com busca e categorias, como no Airbyte.
+// Grade de conectores com busca e categorias.
 import { computed, ref } from 'vue'
 import ConectorIcone from './ConectorIcone.vue'
 import { CATEGORIAS } from '../supabase.js'

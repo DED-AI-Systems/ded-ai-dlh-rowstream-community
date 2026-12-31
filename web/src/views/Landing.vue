@@ -79,7 +79,7 @@ const DUVIDAS = [
       { p: $t('O Community é grátis mesmo? Qual é a pegadinha?'), r: $t('É grátis, sem limite de tempo, de linhas, de usuários ou de conexões. Ele traz o núcleo completo: painel, todos os conectores, LGPD, agenda, logs e alertas, para uma organização. Várias equipes ou empresas na mesma instalação fazem parte do plano Enterprise. Você cuida do servidor, e a edição Community não tem suporte da DED AI: dúvidas e problemas ficam com você (documentação e GitHub). Ficam só nos planos pagos o Construtor com IA, várias organizações, o papel Tech lead, o Lakehouse DED AI e o suporte.') },
       { p: $t('Funciona com agentes de IA?'), r: $t('Sim. O Rowstream tem um servidor MCP: Claude, ChatGPT, Cursor e outros agentes acompanham as conexões, investigam falhas pelo log, rodam e pausam execuções, sempre com o login e o papel de quem conectou e sem ver senhas. Basta gerar o código em Agentes de IA, no painel.') },
       { p: $t('Vocês cobram pelo volume de dados?'), r: $t('Não. No Rowstream Cloud você paga por execução: cada sincronização consome de 1 a 3 créditos, seja 1 GB ou 50 GB. Ferramentas que cobram por GB ou por linhas ficam caras justamente quando os seus dados crescem.') },
-      { p: $t('Qual é a licença do Community?'), r: $t('Elastic License 2.0 (ELv2), a mesma do Airbyte. Você pode usar, alterar e rodar na sua empresa à vontade. Só não pode vender o Rowstream como serviço gerenciado para terceiros nem remover ou contornar a chave de licença dos recursos pagos.') },
+      { p: $t('Qual é a licença do Community?'), r: $t('Elastic License 2.0 (ELv2). Você pode usar, alterar e rodar na sua empresa à vontade. Só não pode vender o Rowstream como serviço gerenciado para terceiros nem remover ou contornar a chave de licença dos recursos pagos.') },
       { p: $t('Do que preciso para instalar na minha AWS?'), r: $t('Uma máquina Linux com Docker (2 vCPU e 2 GB de memória dão conta, como uma t3.small). Clone o repositório público, rode ./configurar.sh, que gera as senhas e chaves, e docker compose up -d. Banco, login, painel e worker sobem juntos; o painel abre na porta 8080.') },
       { p: $t('Comecei no Community. Dá para mudar de plano depois?'), r: $t('Sim. Para continuar na sua máquina com recursos pagos, a DED AI envia uma chave de licença Premium ou Enterprise: basta colocar no .env e subir de novo. Para ir para o Rowstream Cloud, a equipe migra as suas conexões.') },
     ],
@@ -345,7 +345,7 @@ const IMPLANTACAO = [
     <section id="diferenciais" class="bloco cinza">
       <div class="conteiner">
         <span class="sobretitulo">{{ $t('Diferenciais') }}</span>
-        <h2>{{ $t('Feito para empresas brasileiras') }}</h2>
+        <h2>{{ $t('Para empresas de qualquer lugar, feito no Brasil') }}</h2>
         <div class="seis">
           <div v-for="d in DIFERENCIAIS" :key="d.t" class="dif"><h3>{{ d.t }}</h3><p>{{ d.d }}</p></div>
         </div>

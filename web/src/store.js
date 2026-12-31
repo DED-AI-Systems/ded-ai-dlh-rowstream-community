@@ -1,4 +1,4 @@
-// Sessão e organização atual (como o "workspace" do Airbyte).
+// Sessão e organização atual.
 import { reactive } from 'vue'
 import { supabase, db } from './supabase.js'
 import { NUVEM } from './edicao.js'

@@ -1,8 +1,7 @@
 <script setup>
 // Planos e preços do Rowstream (os mesmos valores estão no banco: supabase/schema_planos.sql).
-// Referência de mercado em dez/2026: Airbyte Standard US$ 20 com 5 créditos (4 créditos por GB de banco, extra
-// US$ 5) e Plus US$ 189 por 40 créditos; Hevo Starter US$ 299;
-// Fivetran por linhas ativas (≈ US$ 500 por milhão) + US$ 5 por conexão. Detalhes em docs/precos.md.
+// Referência de mercado (dez/2026) e a origem dos números da comparação por GB: docs/precos.md
+// (repositório privado). Na página, a concorrência aparece só como "Outras ferramentas", sem nomes.
 import { computed, ref } from 'vue'
 import { t as $t, LOCALE } from '../i18n.js'
 
@@ -78,8 +77,8 @@ const valor = (p) => (p.mensal === null ? null : anual.value ? p.anual : p.mensa
 const mensagem = (p) => (p.id === 'enterprise' ? $t('Olá! Quero uma proposta do Rowstream Enterprise.')
   : $t('Olá! Quero começar com o plano {v0} do Rowstream{v1}.', { v0: (p.nome), v1: (anual.value ? $t(' (anual)') : '') }))
 // Quanto custa uma conexão de banco de dados por volume sincronizado no mês (R$, sem impostos).
-// Airbyte (airbyte.com/pricing, dez/2026, dólar a R$ 5,66): Standard US$ 20 com 5 créditos, 4 créditos
-// por GB de banco, crédito extra US$ 5; Plus US$ 189 por 40 créditos e US$ 999 por 250.
+// Outras ferramentas: preços públicos de uma plataforma que cobra por GB (dez/2026, dólar a R$ 5,66;
+// fonte em docs/precos.md).
 // Rowstream: diário = 30 execuções x 2 créditos, cabe no Inicial; de hora em hora = 720 x 2 = 1.440
 // créditos, Essencial (1.000) + 440 extras a R$ 0,30.
 const POR_GB = [
@@ -127,7 +126,7 @@ async function copiar() {
       </div>
       <div class="rolagem">
         <table>
-          <thead><tr><th>{{ $t('Volume no mês') }}</th><th>Airbyte Cloud</th><th>{{ $t('Rowstream, diário') }}</th><th>{{ $t('Rowstream, de hora em hora') }}</th></tr></thead>
+          <thead><tr><th>{{ $t('Volume no mês') }}</th><th>{{ $t('Outras ferramentas') }}</th><th>{{ $t('Rowstream, diário') }}</th><th>{{ $t('Rowstream, de hora em hora') }}</th></tr></thead>
           <tbody>
             <tr v-for="l in POR_GB" :key="l[0]">
               <th>{{ l[0] }}</th><td>≈ R$ {{ brl(l[1]) }}</td><td><b>R$ {{ brl(l[2]) }}</b></td><td><b>R$ {{ brl(l[3]) }}</b></td>
@@ -135,7 +134,7 @@ async function copiar() {
           </tbody>
         </table>
       </div>
-      <p class="fonte">{{ $t('Airbyte: preços públicos em airbyte.com/pricing (dezembro de 2026), dólar a R$ 5,66; plano Standard até 1 GB e pacotes do Plus acima disso. Rowstream: diário no Inicial; de hora em hora no Essencial com créditos extras. Valores sem impostos.') }}</p>
+      <p class="fonte">{{ $t('Outras ferramentas: preços públicos de uma plataforma de integração de mercado que cobra por GB (dezembro de 2026), dólar a R$ 5,66. Rowstream: diário no Inicial; de hora em hora no Essencial com créditos extras. Valores sem impostos.') }}</p>
     </div>
 
     <div class="instalar cartao">

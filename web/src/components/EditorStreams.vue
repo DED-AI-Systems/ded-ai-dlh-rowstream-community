@@ -1,5 +1,5 @@
 <script setup>
-// Escolha de streams e modo de sincronização, como a aba "Schema" do Airbyte.
+// Escolha de streams e modo de sincronização de cada um.
 import { computed, ref } from 'vue'
 import { t as $t } from '../i18n.js'
 const props = defineProps({ catalogo: { type: Array, default: () => [] }, modelValue: { type: Array, default: () => [] },

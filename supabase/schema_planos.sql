@@ -1,11 +1,11 @@
 -- =====================================================================================
 -- Rowstream · schema_planos.sql
--- Planos (como o Airbyte: um núcleo aberto e planos pagos) e edição da instalação.
+-- Planos (um núcleo aberto e planos pagos) e edição da instalação.
 --
 --   Community   grátis, instalado na máquina do cliente (docker compose, licença ELv2):
 --               painel, todos os conectores, LGPD, agenda, logs e alertas, 1 organização, sem
---               limite de usuários, conexões ou linhas e sem cobrança por execução (como o
---               Airbyte Core). Papel Tech lead, Construtor com IA e várias organizações ficam de fora.
+--               limite de usuários, conexões ou linhas e sem cobrança por execução.
+--               Papel Tech lead, Construtor com IA e várias organizações ficam de fora.
 --   Essencial   Rowstream Cloud, créditos por mês, suporte por e-mail.
 --   Premium     + Construtor com IA, papel Tech lead, agenda de 15 min, suporte prioritário.
 --   Enterprise  + várias organizações, SLA e suporte definidos em contrato, opção de instalar no cliente.
@@ -66,7 +66,7 @@ insert into "rowstream".planos (id, nome, preco_mensal, limite_conexoes, limite_
   ('inicial', 'Inicial', 119, 3, null, '{}', 1)
 on conflict (id) do nothing;
 
--- Preços de dezembro/2026, em reais, comparados a Airbyte, Fivetran e Hevo (ver docs/precos.md).
+-- Preços de dezembro/2026, em reais, comparados ao mercado (ver docs/precos.md).
 update "rowstream".planos p set
   nome = v.nome, preco_mensal = v.preco, preco_anual_mensal = v.anual, creditos_mensais = v.creditos,
   preco_credito = v.credito, limite_conexoes = v.conexoes, limite_linhas_mes = null,

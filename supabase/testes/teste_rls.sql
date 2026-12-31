@@ -535,7 +535,7 @@ select "rowstream".orquestrador_padrao() = 'worker' as worker_padrao \gset
 rollback;
 select 'PLANOS: todos os testes passaram' as resultado;
 
--- 14. COMMUNITY SEM LIMITES: usuários e conexões à vontade (como o Airbyte Core).
+-- 14. COMMUNITY SEM LIMITES: usuários e conexões à vontade.
 begin;
 insert into "rowstream".config (chave, valor) values ('edicao', '"community"');
 delete from "rowstream".organizacoes;
